@@ -23,3 +23,16 @@ venv/
 
 # Loglar
 *.log
+
+# Expo / React Native
+.expo/
+web-build/
+expo-env.d.ts
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+android/
+ios/
+coverage/
