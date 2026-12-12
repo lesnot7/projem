@@ -30,4 +30,8 @@ export class FakeExecutor implements SqlExecutor {
     const value = this.meta.get(String(params[0]));
     return value === undefined ? null : ({ value } as T);
   }
+
+  async getAllAsync<T>(): Promise<T[]> {
+    return [];
+  }
 }

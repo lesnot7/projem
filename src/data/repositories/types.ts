@@ -1,0 +1,72 @@
+import type {
+  Absence,
+  BaseEntity,
+  Course,
+  EntityPatch,
+  FocusSession,
+  GradeComponent,
+  NewEntity,
+} from '../../types/entities';
+
+export interface ListOptions {
+  /** Yedekleme gibi durumlarda soft-delete kayıtları da getirir. */
+  includeDeleted?: boolean;
+}
+
+/** UTC ISO-8601 zaman damgası üretir. */
+export type Clock = () => string;
+export type IdGenerator = () => string;
+
+export interface RepositoryDeps {
+  newId: IdGenerator;
+  now: Clock;
+}
+
+export class NotFoundError extends Error {
+  constructor(table: string, id: string) {
+    super(`${table}: kayıt bulunamadı (${id})`);
+    this.name = 'NotFoundError';
+  }
+}
+
+export interface Repository<T extends BaseEntity> {
+  create(input: NewEntity<T>): Promise<T>;
+  getById(id: string, opts?: ListOptions): Promise<T | null>;
+  list(opts?: ListOptions): Promise<T[]>;
+  /** Kayıt yoksa veya silinmişse NotFoundError. */
+  update(id: string, patch: EntityPatch<T>): Promise<T>;
+  /** Fiziksel silme yok; deletedAt set edilir. Zaten silinmişse no-op. */
+  softDelete(id: string): Promise<void>;
+}
+
+/** softDelete bağlı grade_components, absences ve focus_sessions kayıtlarına kaskad eder. */
+export type CourseRepository = Repository<Course>;
+
+export interface GradeComponentRepository extends Repository<GradeComponent> {
+  listByCourse(courseId: string): Promise<GradeComponent[]>;
+}
+
+export interface AbsenceRepository extends Repository<Absence> {
+  listByCourse(courseId: string): Promise<Absence[]>;
+}
+
+export interface FocusSessionRepository extends Repository<FocusSession> {
+  listByCourse(courseId: string): Promise<FocusSession[]>;
+  /** startedAt >= fromIso && startedAt < toIso */
+  listByRange(fromIso: string, toIso: string): Promise<FocusSession[]>;
+}
+
+export interface SettingsRepository {
+  get(key: string): Promise<string | null>;
+  /** Yoksa ekler, varsa günceller; silinmiş satırı canlandırır. */
+  set(key: string, value: string): Promise<void>;
+  softDelete(key: string): Promise<void>;
+}
+
+export interface Repositories {
+  courses: CourseRepository;
+  gradeComponents: GradeComponentRepository;
+  absences: AbsenceRepository;
+  focusSessions: FocusSessionRepository;
+  settings: SettingsRepository;
+}

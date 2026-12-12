@@ -5,7 +5,7 @@ Aktif faz: **Faz 1**
 ## Faz 1 — Veri Katmanı + Ders Yönetimi + JSON Yedekleme
 - [x] Expo + TS + Expo Router iskeleti, Jest kurulumu
 - [x] SQLite bağlantısı + migration altyapısı (`meta.schemaVersion`)
-- [ ] Repository arayüzleri + SQLite implementasyonu (soft delete, UUID)
+- [x] Repository arayüzleri + SQLite implementasyonu (soft delete, UUID)
 - [ ] Ders CRUD ekranları
 - [ ] JSON dışa aktarma / içe aktarma (`expo-file-system` + `expo-sharing`)
 

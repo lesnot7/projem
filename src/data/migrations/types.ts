@@ -5,6 +5,7 @@ export interface SqlExecutor {
   execAsync(sql: string): Promise<void>;
   runAsync(sql: string, params: BindValue[]): Promise<unknown>;
   getFirstAsync<T>(sql: string, params: BindValue[]): Promise<T | null>;
+  getAllAsync<T>(sql: string, params: BindValue[]): Promise<T[]>;
 }
 
 export interface Migration {
