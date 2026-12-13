@@ -62,7 +62,7 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 Kurallar: `ARCHITECTURE.md` → "Not Hesabı Kuralları".
 - [x] 1. Migration 0002: `grade_components.kind` (`regular|final|makeup`, NOT NULL DEFAULT `regular`), `core/backup/migrate.ts` `from: 1` adımı
   (ad `toLocaleLowerCase('tr-TR').trim() === 'final'` → `final`), `fixtures/backups/v2.json`, rowSpecs/columns, testler
-- [ ] 2. `core/grading`: kind doğrulaması (≤1 final, ≤1 makeup, makeup için final şart), ağırlıklı ortalama, yuvarlama, durum,
+- [x] 2. `core/grading`: kind doğrulaması (≤1 final, ≤1 makeup, makeup için final şart), ağırlıklı ortalama, yuvarlama, durum,
   hedef, uyarılar; aşağıdaki üç örnek birebir birim test
 - [ ] 3. Repository: `kind` alanı, kural ihlalinde açık hata
 - [ ] 4. Gezinti: `(tabs)` = Dersler | Pomodoro | Ayarlar; `course/[id]` ders detayı; `course/[id]/edit` düzenleme
