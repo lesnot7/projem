@@ -30,6 +30,7 @@ const nonEmpty: FieldCheck = (v) => typeof v === 'string' && v.trim().length > 0
 const finite = isFiniteNumber;
 const hours: FieldCheck = (v) => finite(v) && v >= 0;
 const percent: FieldCheck = isPercent;
+const weeks: FieldCheck = (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 52;
 const wholeMinutes: FieldCheck = (v) => Number.isInteger(v) && (v as number) >= 0;
 const nullable = (check: FieldCheck): FieldCheck => (v) => v === null || check(v);
 const oneOf = (...allowed: string[]): FieldCheck => (v) => typeof v === 'string' && allowed.includes(v);
@@ -51,6 +52,8 @@ export const ROW_SPECS: Record<keyof BackupData, Record<string, FieldCheck>> = {
     theoryHours: hours,
     practiceHours: hours,
     absenceLimitPercent: percent,
+    semesterWeeks: weeks,
+    practiceAbsenceLimitPercent: nullable(percent),
     passingGrade: percent,
     finalMinGrade: nullable(percent),
   },

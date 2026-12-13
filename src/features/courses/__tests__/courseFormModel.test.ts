@@ -13,7 +13,15 @@ describe('formToInput', () => {
     expect(Number.isNaN(input.theoryHours)).toBe(true);
     expect(input.practiceHours).toBe(0);
     expect(input.absenceLimitPercent).toBe(30);
+    expect(input.semesterWeeks).toBe(14);
+    expect(input.practiceAbsenceLimitPercent).toBe(20); // yeni derste varsayılan 20 (uygulama saati girilince görünür)
     expect(input.passingGrade).toBe(50);
+  });
+
+  it('boş uygulama limiti null olur; doluysa sayıya çevrilir', () => {
+    const base = defaultFormState();
+    expect(formToInput({ ...base, practiceAbsenceLimitPercent: ' ' }).practiceAbsenceLimitPercent).toBeNull();
+    expect(formToInput({ ...base, practiceAbsenceLimitPercent: '15' }).practiceAbsenceLimitPercent).toBe(15);
   });
 
   it('boş finalMinGrade null olur; doluysa sayıya çevrilir; geçersizse NaN', () => {
@@ -36,6 +44,8 @@ describe('courseToForm', () => {
     theoryHours: 3,
     practiceHours: 1.5,
     absenceLimitPercent: 25,
+    semesterWeeks: 14,
+    practiceAbsenceLimitPercent: null,
     passingGrade: 60,
     finalMinGrade: null,
   };
@@ -48,6 +58,8 @@ describe('courseToForm', () => {
       theoryHours: '3',
       practiceHours: '1,5',
       absenceLimitPercent: '25',
+      semesterWeeks: '14',
+      practiceAbsenceLimitPercent: '',
       passingGrade: '60',
       finalMinGrade: '',
     });

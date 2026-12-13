@@ -6,7 +6,7 @@ async function setup() {
   const repos = createRepositories(db, createTestDeps());
   const course = await repos.courses.create({
     name: 'Ders', term: null, weeklyHours: 4, theoryHours: 4, practiceHours: 0,
-    absenceLimitPercent: 30, passingGrade: 60, finalMinGrade: 50,
+    absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 60, finalMinGrade: 50,
   });
   return { repos, course };
 }

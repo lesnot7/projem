@@ -170,3 +170,46 @@ describe('CourseForm: kaydedilmemiş değişiklik koruması', () => {
     expect(unsubscribe).toHaveBeenCalled();
   });
 });
+
+describe('CourseForm: devamsızlık alanları', () => {
+  const PRACTICE_LABEL = 'Uygulama devamsızlık sınırı (%, boş = genel)';
+
+  it('uygulama limiti yalnızca uygulama saati > 0 iken görünür', async () => {
+    const { wrapper } = await setupHarness();
+    await render(<CourseForm />, { wrapper });
+    expect(screen.queryByLabelText(PRACTICE_LABEL)).toBeNull(); // varsayılan uygulama saati 0
+    await type('Uygulama saati', '2');
+    expect(screen.getByLabelText(PRACTICE_LABEL).props.value).toBe('20');
+    await type('Uygulama saati', '0');
+    expect(screen.queryByLabelText(PRACTICE_LABEL)).toBeNull();
+  });
+
+  it('hafta sayısı 14 gelir; kaydedilir; uygulama limiti boşsa null kalır', async () => {
+    const { repos, wrapper } = await setupHarness();
+    await render(<CourseForm />, { wrapper });
+    expect(screen.getByLabelText('Dönem hafta sayısı').props.value).toBe('14');
+    await type('Ders adı', 'Kimya');
+    await type('Haftalık saat', '4');
+    await type('Teori saati', '3');
+    await type('Uygulama saati', '1');
+    await type('Dönem hafta sayısı', '16');
+    await type(PRACTICE_LABEL, '');
+    await press('Kaydet');
+
+    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    const [saved] = await repos.courses.list();
+    expect(saved).toMatchObject({ semesterWeeks: 16, practiceAbsenceLimitPercent: null });
+  });
+
+  it('geçersiz hafta sayısını reddeder', async () => {
+    const { repos, wrapper } = await setupHarness();
+    await render(<CourseForm />, { wrapper });
+    await type('Ders adı', 'Kimya');
+    await type('Haftalık saat', '4');
+    await type('Teori saati', '4');
+    await type('Dönem hafta sayısı', '60');
+    await press('Kaydet');
+    expect(screen.getByText('Hafta sayısı 1 ile 52 arasında tam sayı olmalı.')).toBeTruthy();
+    expect(await repos.courses.list()).toHaveLength(0);
+  });
+});

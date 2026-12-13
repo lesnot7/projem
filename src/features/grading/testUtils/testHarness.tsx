@@ -11,6 +11,8 @@ export const course60 = {
   theoryHours: 3,
   practiceHours: 1,
   absenceLimitPercent: 30,
+  semesterWeeks: 14,
+  practiceAbsenceLimitPercent: null,
   passingGrade: 60,
   finalMinGrade: 50,
 };

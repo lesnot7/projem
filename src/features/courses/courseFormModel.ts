@@ -11,6 +11,9 @@ export interface CourseFormState {
   theoryHours: string;
   practiceHours: string;
   absenceLimitPercent: string;
+  semesterWeeks: string;
+  /** Yalnızca uygulama saati > 0 iken görünür; boş = genel limit. */
+  practiceAbsenceLimitPercent: string;
   passingGrade: string;
   finalMinGrade: string;
 }
@@ -25,6 +28,8 @@ export function defaultFormState(): CourseFormState {
     theoryHours: '',
     practiceHours: '0',
     absenceLimitPercent: '30',
+    semesterWeeks: '14',
+    practiceAbsenceLimitPercent: '20',
     passingGrade: '50',
     finalMinGrade: '',
   };
@@ -38,6 +43,9 @@ export function formToInput(form: CourseFormState): CourseInput {
     theoryHours: parseNumber(form.theoryHours),
     practiceHours: parseNumber(form.practiceHours),
     absenceLimitPercent: parseNumber(form.absenceLimitPercent),
+    semesterWeeks: parseNumber(form.semesterWeeks),
+    practiceAbsenceLimitPercent:
+      form.practiceAbsenceLimitPercent.trim() === '' ? null : parseNumber(form.practiceAbsenceLimitPercent),
     passingGrade: parseNumber(form.passingGrade),
     // Opsiyonel alan: boşsa null, doluysa (geçersiz dahil) sayı olarak doğrulanır.
     finalMinGrade: form.finalMinGrade.trim() === '' ? null : parseNumber(form.finalMinGrade),
@@ -56,6 +64,9 @@ export function courseToForm(course: Course): CourseFormState {
     theoryHours: formNumber(course.theoryHours),
     practiceHours: formNumber(course.practiceHours),
     absenceLimitPercent: formNumber(course.absenceLimitPercent),
+    semesterWeeks: formNumber(course.semesterWeeks),
+    practiceAbsenceLimitPercent:
+      course.practiceAbsenceLimitPercent === null ? '' : formNumber(course.practiceAbsenceLimitPercent),
     passingGrade: formNumber(course.passingGrade),
     finalMinGrade: course.finalMinGrade === null ? '' : formNumber(course.finalMinGrade),
   };
@@ -66,6 +77,8 @@ const NUMERIC_FIELDS: ReadonlySet<CourseFormField> = new Set<CourseFormField>([
   'theoryHours',
   'practiceHours',
   'absenceLimitPercent',
+  'semesterWeeks',
+  'practiceAbsenceLimitPercent',
   'passingGrade',
   'finalMinGrade',
 ]);

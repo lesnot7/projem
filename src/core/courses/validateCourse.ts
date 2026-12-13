@@ -8,6 +8,10 @@ export interface CourseInput {
   theoryHours: number;
   practiceHours: number;
   absenceLimitPercent: number;
+  /** Dönem hafta sayısı (tam sayı, 1–52). */
+  semesterWeeks: number;
+  /** Uygulama için ayrı yüzde; `null` = genel limit. Uygulama saati 0 ise her zaman `null`. */
+  practiceAbsenceLimitPercent: number | null;
   passingGrade: number;
   finalMinGrade: number | null;
 }
@@ -53,6 +57,12 @@ export function validateCourse(input: CourseInput): CourseValidation {
   }
 
   checkPercent(errors, 'absenceLimitPercent', input.absenceLimitPercent);
+  if (!Number.isInteger(input.semesterWeeks) || input.semesterWeeks < 1 || input.semesterWeeks > 52) {
+    errors.semesterWeeks = 'Hafta sayısı 1 ile 52 arasında tam sayı olmalı.';
+  }
+  // Uygulama saati yoksa alan formda gizlidir; değeri yok sayılır (null kaydedilir).
+  const practiceLimit = input.practiceHours > 0 ? input.practiceAbsenceLimitPercent : null;
+  if (practiceLimit !== null) checkPercent(errors, 'practiceAbsenceLimitPercent', practiceLimit);
   checkPercent(errors, 'passingGrade', input.passingGrade);
   if (input.finalMinGrade !== null) checkPercent(errors, 'finalMinGrade', input.finalMinGrade);
 
@@ -61,6 +71,6 @@ export function validateCourse(input: CourseInput): CourseValidation {
   const term = input.term?.trim() ?? '';
   return {
     ok: true,
-    value: { ...input, name, term: term.length > 0 ? term : null },
+    value: { ...input, name, term: term.length > 0 ? term : null, practiceAbsenceLimitPercent: practiceLimit },
   };
 }

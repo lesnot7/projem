@@ -144,7 +144,7 @@ describe('runInTransaction', () => {
 describe('runInTransaction + SqliteCourseRepository.softDelete', () => {
   const course = {
     name: 'Matematik', term: null, weeklyHours: 4, theoryHours: 3, practiceHours: 1,
-    absenceLimitPercent: 30, passingGrade: 50, finalMinGrade: null,
+    absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 50, finalMinGrade: null,
   };
 
   it('dış transaction içinde çalışır; dış hata ders silmeyi de geri alır', async () => {

@@ -20,7 +20,24 @@ function addComponentKind(raw: Record<string, unknown>): Record<string, unknown>
   return { ...raw, data: { ...data, gradeComponents: rows } };
 }
 
-export const BACKUP_MIGRATIONS: readonly BackupMigration[] = [{ from: 1, migrate: addComponentKind }];
+/** v2 → v3: derslere `semesterWeeks` (14) ve `practiceAbsenceLimitPercent` (null) ekler. */
+function addAttendanceFields(raw: Record<string, unknown>): Record<string, unknown> {
+  const data = raw.data;
+  if (typeof data !== 'object' || data === null || !Array.isArray((data as Record<string, unknown>).courses)) {
+    return raw;
+  }
+  const rows = (data as { courses: unknown[] }).courses.map((row) =>
+    typeof row === 'object' && row !== null && !Array.isArray(row)
+      ? { semesterWeeks: 14, practiceAbsenceLimitPercent: null, ...row }
+      : row,
+  );
+  return { ...raw, data: { ...data, courses: rows } };
+}
+
+export const BACKUP_MIGRATIONS: readonly BackupMigration[] = [
+  { from: 1, migrate: addComponentKind },
+  { from: 2, migrate: addAttendanceFields },
+];
 
 export type MigrateResult =
   | { ok: true; value: Record<string, unknown> }

@@ -12,6 +12,10 @@ export interface Course extends BaseEntity {
   theoryHours: number;
   practiceHours: number;
   absenceLimitPercent: number;
+  /** Dönem hafta sayısı (devamsızlık limiti = haftalık saat × hafta × yüzde). */
+  semesterWeeks: number;
+  /** Uygulama için ayrı devamsızlık yüzdesi; `null` = genel `absenceLimitPercent`. */
+  practiceAbsenceLimitPercent: number | null;
   passingGrade: number;
   finalMinGrade: number | null;
 }

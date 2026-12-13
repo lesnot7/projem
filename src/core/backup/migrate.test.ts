@@ -9,8 +9,8 @@ const addStep = (from: number, tag: string) => ({
 });
 
 describe('migrateBackup', () => {
-  it('aynı sürümde dosyayı değiştirmez; kayıtlı adım v1 → v2 içindir', () => {
-    expect(BACKUP_MIGRATIONS.map((m) => m.from)).toEqual([1]);
+  it('aynı sürümde dosyayı değiştirmez; kayıtlı adımlar v1→v2 ve v2→v3 içindir', () => {
+    expect(BACKUP_MIGRATIONS.map((m) => m.from)).toEqual([1, 2]);
     const raw = { schemaVersion: 1, a: 1 };
     expect(migrateBackup(raw, 1, 1)).toEqual({ ok: true, value: raw });
   });
@@ -96,5 +96,23 @@ describe('BACKUP_MIGRATIONS: v1 → v2 (kind)', () => {
     });
     const r = run(v1([null, 5, [], { name: 7 }]));
     expect(r.ok && (r.value.data as { gradeComponents: unknown[] }).gradeComponents).toEqual([null, 5, [], { name: 7, kind: 'regular' }]);
+  });
+});
+
+describe('v2 → v3 yedek adımı', () => {
+  const step = BACKUP_MIGRATIONS.find((m) => m.from === 2)!;
+
+  it('derslere semesterWeeks 14 ve practiceAbsenceLimitPercent null ekler; var olanı ezmez', () => {
+    const raw = { schemaVersion: 2, data: { courses: [{ id: 'a' }, { id: 'b', semesterWeeks: 7 }], other: [1] } };
+    const out = step.migrate(raw) as typeof raw;
+    expect(out.data.courses).toEqual([
+      { id: 'a', semesterWeeks: 14, practiceAbsenceLimitPercent: null },
+      { id: 'b', semesterWeeks: 7, practiceAbsenceLimitPercent: null },
+    ]);
+    expect(out.data.other).toEqual([1]);
+  });
+
+  it('bozuk biçime dokunmaz (satır doğrulaması reddeder)', () => {
+    expect(step.migrate({ schemaVersion: 2, data: 5 })).toEqual({ schemaVersion: 2, data: 5 });
   });
 });

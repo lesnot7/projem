@@ -7,6 +7,8 @@ const valid: CourseInput = {
   theoryHours: 3,
   practiceHours: 1,
   absenceLimitPercent: 30,
+  semesterWeeks: 14,
+  practiceAbsenceLimitPercent: null,
   passingGrade: 50,
   finalMinGrade: null,
 };
@@ -97,5 +99,25 @@ describe('validateCourse', () => {
   it('birden çok hatayı birlikte döner', () => {
     const e = errorsOf({ name: '', passingGrade: 150, absenceLimitPercent: -1 });
     expect(Object.keys(e ?? {}).sort()).toEqual(['absenceLimitPercent', 'name', 'passingGrade']);
+  });
+});
+
+describe('validateCourse: devamsızlık alanları', () => {
+  const base = valid;
+  it('hafta sayısı 1–52 tam sayı olmalı', () => {
+    for (const semesterWeeks of [0, 53, 14.5, NaN]) {
+      expect(validateCourse({ ...base, semesterWeeks }).ok).toBe(false);
+    }
+    expect(validateCourse({ ...base, semesterWeeks: 7 }).ok).toBe(true);
+  });
+  it('uygulama yüzdesi 0–100; uygulama saati 0 ise yok sayılıp null olur', () => {
+    const bad = validateCourse({ ...base, practiceAbsenceLimitPercent: 120 });
+    expect(bad).toMatchObject({ ok: false, errors: { practiceAbsenceLimitPercent: expect.any(String) } });
+    const noPractice = validateCourse({ ...base, practiceHours: 0, theoryHours: 3, practiceAbsenceLimitPercent: 120 });
+    expect(noPractice).toMatchObject({ ok: true, value: { practiceAbsenceLimitPercent: null } });
+    expect(validateCourse({ ...base, practiceAbsenceLimitPercent: 20 })).toMatchObject({
+      ok: true,
+      value: { practiceAbsenceLimitPercent: 20 },
+    });
   });
 });

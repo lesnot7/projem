@@ -27,7 +27,7 @@ export function importDeps(store = new FakeStore()): ImportDeps & { store: FakeS
 
 const course = {
   name: 'Matematik', term: '2026 Güz', weeklyHours: 4, theoryHours: 3, practiceHours: 1,
-  absenceLimitPercent: 30, passingGrade: 50, finalMinGrade: null,
+  absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 50, finalMinGrade: null,
 };
 
 /**
@@ -42,7 +42,7 @@ export async function seededDb(prefix = 'id') {
   const repos = createRepositories(db, deps);
 
   const math = await repos.courses.create(course);
-  const physics = await repos.courses.create({ ...course, name: 'Fizik', term: null, finalMinGrade: 40 });
+  const physics = await repos.courses.create({ ...course, name: 'Fizik', term: null, finalMinGrade: 40, semesterWeeks: 16, practiceAbsenceLimitPercent: 20 });
   deps.tick();
   await repos.gradeComponents.create({ courseId: math.id, name: 'Vize', weight: 40, score: null });
   await repos.gradeComponents.create({ courseId: physics.id, name: 'Final', weight: 60, score: 72.5, kind: 'final' });

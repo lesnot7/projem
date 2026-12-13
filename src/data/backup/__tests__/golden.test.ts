@@ -34,6 +34,7 @@ const range = Array.from({ length: LATEST_SCHEMA_VERSION }, (_, i) => i + 1);
 const EXPECTED: Record<number, { counts: number[]; kinds?: string[] }> = {
   1: { counts: [2, 2, 2, 2, 2] }, // v1'de kind yok; güncel sürüme taşınınca çıkarılır
   2: { counts: [2, 3, 2, 2, 2], kinds: ['regular', 'final', 'makeup'] },
+  3: { counts: [2, 3, 2, 2, 2], kinds: ['regular', 'final', 'makeup'] },
 };
 
 describe('altın yedek dosyaları', () => {
@@ -90,6 +91,11 @@ describe('altın yedek dosyaları', () => {
       expect(d.courses[0]).toMatchObject({ term: '2026 Güz', weeklyHours: 4, finalMinGrade: null, deletedAt: null });
       expect(d.courses[1]).toMatchObject({ finalMinGrade: 40, passingGrade: 50 });
       expect(d.courses[1].deletedAt).not.toBeNull();
+      // v1/v2 dosyaları taşınınca varsayılanları alır; v3'te dosyadaki değerler korunur.
+      expect(d.courses[0]).toMatchObject({ semesterWeeks: 14, practiceAbsenceLimitPercent: null });
+      expect(d.courses[1]).toMatchObject(
+        version >= 3 ? { semesterWeeks: 16, practiceAbsenceLimitPercent: 20 } : { semesterWeeks: 14, practiceAbsenceLimitPercent: null },
+      );
       expect(d.gradeComponents.find((g) => g.name === 'Final')).toMatchObject({ weight: 60, score: 72.5, kind: 'final' });
       expect(d.absences.find((a) => a.note === 'Rapor')).toMatchObject({ hours: 1, type: 'practice' });
       expect(d.focusSessions.some((f) => f.courseId === null)).toBe(true);

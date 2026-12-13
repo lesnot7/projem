@@ -76,7 +76,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.grid} {...groupProps}>
-          {COURSE_FORM_FIELDS.map((spec) => (
+          {COURSE_FORM_FIELDS.filter((spec) => spec.visible?.(form.values) ?? true).map((spec) => (
             <View
               key={spec.field}
               style={columns === 2 && !spec.full ? styles.half : styles.full}

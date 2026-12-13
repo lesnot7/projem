@@ -11,6 +11,8 @@ const newCourse = {
   theoryHours: 3,
   practiceHours: 1,
   absenceLimitPercent: 30,
+  semesterWeeks: 14,
+  practiceAbsenceLimitPercent: null,
   passingGrade: 50,
   finalMinGrade: null,
 };

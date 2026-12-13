@@ -6,6 +6,8 @@ export const COURSE_COLUMNS = [
   'theoryHours',
   'practiceHours',
   'absenceLimitPercent',
+  'semesterWeeks',
+  'practiceAbsenceLimitPercent',
   'passingGrade',
   'finalMinGrade',
 ] as const;

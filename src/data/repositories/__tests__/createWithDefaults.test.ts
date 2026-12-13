@@ -4,7 +4,7 @@ import { createTestDb, createTestDeps } from '../testUtils/testDb';
 
 const course = {
   name: 'Matematik', term: null, weeklyHours: 4, theoryHours: 3, practiceHours: 1,
-  absenceLimitPercent: 30, passingGrade: 60, finalMinGrade: 50,
+  absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 60, finalMinGrade: 50,
 };
 
 describe('createWithDefaults', () => {

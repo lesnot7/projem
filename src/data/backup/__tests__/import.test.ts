@@ -77,7 +77,7 @@ describe('importBackup: birleştirme (updatedAt kazanır, fiziksel silme yok)', 
     const repos = createRepositories(target, createTestDeps());
     const local = await repos.courses.create({
       name: 'Yerel', term: null, weeklyHours: 1, theoryHours: 1, practiceHours: 0,
-      absenceLimitPercent: 30, passingGrade: 50, finalMinGrade: null,
+      absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 50, finalMinGrade: null,
     });
     await importBackup(target, backup, deps);
     expect((await repos.courses.list()).map((c) => c.name).sort()).toEqual(['Matematik', 'Yerel']);
@@ -251,7 +251,7 @@ describe('importBackup: "yedeğin haline döndür" (restore)', () => {
     const repos = createRepositories(target, createTestDeps());
     const local = await repos.courses.create({
       name: 'Yerel', term: null, weeklyHours: 1, theoryHours: 1, practiceHours: 0,
-      absenceLimitPercent: 30, passingGrade: 50, finalMinGrade: null,
+      absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 50, finalMinGrade: null,
     });
     await repos.settings.set('yerel.ayar', '1');
 

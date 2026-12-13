@@ -10,11 +10,11 @@ export function makeData(): BackupData {
     courses: [
       {
         ...base, id: 'c1', name: 'Matematik', term: '2026 Güz', weeklyHours: 4, theoryHours: 3,
-        practiceHours: 1, absenceLimitPercent: 30, passingGrade: 50, finalMinGrade: null,
+        practiceHours: 1, absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 50, finalMinGrade: null,
       },
       {
         ...base, id: 'c2', deletedAt: T2, name: 'Fizik', term: null, weeklyHours: 2.5,
-        theoryHours: 2.5, practiceHours: 0, absenceLimitPercent: 25, passingGrade: 60, finalMinGrade: 40,
+        theoryHours: 2.5, practiceHours: 0, absenceLimitPercent: 25, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 60, finalMinGrade: 40,
       },
     ],
     gradeComponents: [

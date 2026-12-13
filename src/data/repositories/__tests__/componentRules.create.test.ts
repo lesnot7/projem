@@ -8,7 +8,7 @@ async function setup() {
   const mk = (name: string) =>
     repos.courses.create({
       name, term: null, weeklyHours: 4, theoryHours: 4, practiceHours: 0,
-      absenceLimitPercent: 30, passingGrade: 60, finalMinGrade: 50,
+      absenceLimitPercent: 30, semesterWeeks: 14, practiceAbsenceLimitPercent: null, passingGrade: 60, finalMinGrade: 50,
     });
   return { db, repos, a: await mk('A'), b: await mk('B') };
 }
