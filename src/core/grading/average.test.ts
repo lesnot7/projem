@@ -56,7 +56,7 @@ describe('effectiveSlots', () => {
 describe('computeAverage', () => {
   it('tam giriş: Σ(not·ağırlık)/100', () => {
     const info = computeAverage(slotsOf(comp('regular', 40, 55), comp('final', 60, 40)));
-    expect(info).toEqual({ average: 46, weightSum: 100, complete: true });
+    expect(info).toEqual({ average: 46, weightSum: 100, enteredWeight: 100, complete: true });
   });
 
   it('eksik giriş: girilen ağırlığa bölünür (Vize 55 %40 → 55)', () => {
@@ -70,7 +70,7 @@ describe('computeAverage', () => {
   });
 
   it('dilim yoksa null ve complete false', () => {
-    expect(computeAverage([])).toEqual({ average: null, weightSum: 0, complete: false });
+    expect(computeAverage([])).toEqual({ average: null, weightSum: 0, enteredWeight: 0, complete: false });
   });
 
   it('0 notu girilmiş sayılır', () => {
@@ -79,10 +79,20 @@ describe('computeAverage', () => {
     expect(info.complete).toBe(true);
   });
 
-  it('ağırlık toplamı ≠ 100 iken tam girişte normalize edilmez', () => {
-    const info = computeAverage(slotsOf(comp('regular', 40, 100), comp('final', 40, 100)));
-    expect(info.weightSum).toBe(80);
-    expect(info.average).toBe(80);
+  it('tüm notlar girilmiş ama toplam < 100: tamam sayılmaz, girilen ağırlığa bölünür', () => {
+    const info = computeAverage(slotsOf(comp('regular', 40, 100), comp('final', 40, 50)));
+    expect(info).toEqual({ average: 75, weightSum: 80, enteredWeight: 80, complete: false });
+  });
+
+  it('yalnızca Vize %30 = 60 girildi: ortalama 60 (18 değil), tamam değil', () => {
+    const info = computeAverage(slotsOf(comp('regular', 30, 60)));
+    expect(info).toEqual({ average: 60, weightSum: 30, enteredWeight: 30, complete: false });
+  });
+
+  it('toplam > 100: tamam sayılmaz', () => {
+    const info = computeAverage(slotsOf(comp('regular', 60, 100), comp('final', 60, 100)));
+    expect(info.weightSum).toBe(120);
+    expect(info.complete).toBe(false);
   });
 
   it('kayan nokta stabilize edilir (Ödev 100 → 59,5)', () => {

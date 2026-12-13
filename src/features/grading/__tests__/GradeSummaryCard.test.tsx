@@ -16,7 +16,7 @@ async function show(build: (h: Awaited<ReturnType<typeof setupGradingHarness>>) 
 describe('GradeSummaryCard (kabul örnekleri)', () => {
   it('bileşen yokken boş durum', async () => {
     await show(async () => {});
-    expect(screen.getByText('Sonucu görmek için not bileşeni ekle.')).toBeTruthy();
+    expect(screen.getByText('Sonucu görmek için sınav / ödev ekle.')).toBeTruthy();
   });
 
   it('Veri Yapıları, final boş: ort. 55, Henüz belli değil, finalden en az 63,33', async () => {
@@ -36,7 +36,7 @@ describe('GradeSummaryCard (kabul örnekleri)', () => {
       await add('Ödev', 'regular', 10, null);
       await add('Final', 'final', 50, null);
     });
-    expect(screen.getByText('Girilmemiş diğer bileşenler 0 varsayıldı.')).toBeTruthy();
+    expect(screen.getByText('Girilmemiş diğer sınav / ödevler 0 varsayıldı.')).toBeTruthy();
   });
 
   it('Veri Yapıları, final 40: ort. 46, Kaldı, bütünlemeden en az 63,33', async () => {
@@ -70,14 +70,24 @@ describe('GradeSummaryCard (kabul örnekleri)', () => {
     expect(screen.getByText(/baraj notunun altında/)).toBeTruthy();
   });
 
-  it('Veritabanı Sistemleri: ödev 100 → "60 (ham 59,5)" Geçti', async () => {
+  it('Veritabanı Sistemleri: ödev 100 → "60 (59,5 yuvarlandı)" Geçti', async () => {
     await show(async ({ add }) => {
       await add('Vize', 'regular', 30, 65);
       await add('Ödev', 'regular', 10, 100);
       await add('Final', 'final', 60, 50);
     });
-    expect(screen.getByText('Ortalama: 60 (ham 59,5)')).toBeTruthy();
+    expect(screen.getByText('Ortalama: 60 (59,5 yuvarlandı)')).toBeTruthy();
     expect(screen.getByText('Geçti')).toBeTruthy();
+  });
+
+  it('yalnızca Vize %30 = 60: Kaldı değil, ortalama 60, Henüz belli değil + yönlendirici uyarı', async () => {
+    await show(async ({ add }) => {
+      await add('Vize', 'regular', 30, 60);
+    });
+    expect(screen.getByText('Ortalama: 60')).toBeTruthy();
+    expect(screen.getByText('Henüz belli değil')).toBeTruthy();
+    expect(screen.queryByText('Kaldı')).toBeNull();
+    expect(screen.getByText(/Toplam ağırlık %30; kalan %70'i de ekleyince sonuç netleşir/)).toBeTruthy();
   });
 
   it('ağırlık toplamı ≠ 100 uyarısı gösterilir', async () => {
@@ -85,6 +95,6 @@ describe('GradeSummaryCard (kabul örnekleri)', () => {
       await add('Vize', 'regular', 40, 55);
       await add('Final', 'final', 50, null);
     });
-    expect(screen.getByText(/toplamı %100 değil/)).toBeTruthy();
+    expect(screen.getByText(/Toplam ağırlık %90; kalan %10'i/)).toBeTruthy();
   });
 });

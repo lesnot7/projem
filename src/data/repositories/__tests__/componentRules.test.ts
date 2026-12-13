@@ -70,7 +70,7 @@ describe('assertValues', () => {
 describe('ComponentRuleError', () => {
   it('Türkçe mesaj ve kod taşır', () => {
     const e = new ComponentRuleError('DUPLICATE_FINAL');
-    expect(e.message).toBe('Bir derste en fazla bir Final bileşeni olabilir.');
+    expect(e.message).toBe('Bir derste en fazla bir Final olabilir.');
     expect(e.code).toBe('DUPLICATE_FINAL');
     expect(e).toBeInstanceOf(Error);
   });

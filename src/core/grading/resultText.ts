@@ -11,13 +11,13 @@ export function statusLabel(status: GradeStatus): string {
   return STATUS[status];
 }
 
-/** "60" ya da ham değer yuvarlanmışa eşit değilse "60 (ham 59,5)"; ortalama yoksa "—". */
+/** "60" ya da değer yuvarlanmışa eşit değilse "60 (59,5 yuvarlandı)"; ortalama yoksa "—". */
 export function averageText(result: Pick<GradeResult, 'average' | 'rounded'>): string {
   const { average, rounded } = result;
   if (average === null || rounded === null) return '—';
   const raw = formatNumber(average);
   const main = formatNumber(rounded);
-  return raw === main ? main : `${main} (ham ${raw})`;
+  return raw === main ? main : `${main} (${raw} yuvarlandı)`;
 }
 
 const EXAM_TEXT: Record<ExamKind, string> = { final: 'Finalden', makeup: 'Bütünlemeden' };

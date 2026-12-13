@@ -60,6 +60,8 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
   kart → ders detayı → Düzenle; ders silinince listeye dönülür (geri tuşu silinmiş detayı göstermez); Android geri tuşu
 - [ ] Not bileşenleri (Faz 2 / Adım 5): Final varken Final seçeneği, Final yokken Bütünleme seçeneği kapalı; Bütünleme'de ağırlık alanı yok;
   boş not "Girilmedi", `0` "0" görünür; `4,5` girişi; Final silerken bütünleme uyarısı; sonuç kartı kabul örneklerini gösterir
+- [ ] Cihaz testi düzeltmeleri: yalnızca Vize girilince "Henüz belli değil" + ortalama girilen ağırlık üzerinden + "kalan %X" uyarısı; durum rozeti uzun metinde alt satıra geçer;
+  Bütünleme girilince Final soluk + "(Yerine bütünleme geçerli)"; "Düzenle" ikincil buton, başlık "Ders detayı"; "Sınavlar ve notlar" / "Sınav / ödev ekle"
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı

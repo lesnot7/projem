@@ -20,6 +20,6 @@ describe('componentErrorMessage', () => {
   });
 
   it('tür değişikliği mesajı eski metinle aynıdır', () => {
-    expect(componentErrorMessage('KIND_IMMUTABLE')).toBe('Bileşen türü değiştirilemez.');
+    expect(componentErrorMessage('KIND_IMMUTABLE')).toBe('Sınav / ödev türü değiştirilemez.');
   });
 });

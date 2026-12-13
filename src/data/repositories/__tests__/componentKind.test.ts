@@ -23,7 +23,7 @@ describe('grade component kind', () => {
   it('kind oluşturulduktan sonra değiştirilemez; diğer alanlar güncellenir', async () => {
     const { repos, course } = await setup();
     const c = await repos.gradeComponents.create({ courseId: course.id, name: 'Vize', weight: 40, score: null });
-    await expect(repos.gradeComponents.update(c.id, { kind: 'final' })).rejects.toThrow('Bileşen türü değiştirilemez.');
+    await expect(repos.gradeComponents.update(c.id, { kind: 'final' })).rejects.toThrow('Sınav / ödev türü değiştirilemez.');
     expect((await repos.gradeComponents.getById(c.id))?.kind).toBe('regular');
     expect((await repos.gradeComponents.update(c.id, { score: 55 })).score).toBe(55);
   });

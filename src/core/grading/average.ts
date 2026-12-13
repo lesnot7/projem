@@ -62,20 +62,24 @@ export interface AverageInfo {
   /** Girilmiş dilimlerin ağırlıklı ortalaması (stabilize); hiçbiri girilmediyse `null`. */
   average: number | null;
   weightSum: number;
-  /** Tüm dilimler girilmiş mi? (dilim yoksa false) */
+  /** Girilmiş (notu olan) dilimlerin ağırlık toplamı. */
+  enteredWeight: number;
+  /** Tüm dilimler girilmiş **ve** ağırlık toplamı tam 100 mü? (Eksik ağırlık = henüz tamam değil.) */
   complete: boolean;
 }
 
 /**
- * Tam girişte Σ(not·ağırlık)/100 (sessizce normalize edilmez); eksik girişte girilen ağırlığa bölünür.
+ * Tam girişte (tüm notlar girilmiş ve ağırlık toplamı 100) Σ(not·ağırlık)/100; aksi halde girilen
+ * ağırlığa bölünür (ör. yalnızca Vize %30 = 60 girildiyse ortalama 60; 18 değil). Toplam ≠ 100 iken
+ * sonuç hiçbir zaman kesin sayılmaz (`complete` false → durum `pending`).
  */
 export function computeAverage(slots: readonly Slot[]): AverageInfo {
   const weightSum = stabilize(slots.reduce((s, x) => s + x.weight, 0));
   const entered = slots.filter((s) => s.score !== null);
-  const complete = slots.length > 0 && entered.length === slots.length;
-  const enteredWeight = entered.reduce((s, x) => s + x.weight, 0);
+  const enteredWeight = stabilize(entered.reduce((s, x) => s + x.weight, 0));
+  const complete = slots.length > 0 && entered.length === slots.length && weightSum === 100;
   const divisor = complete ? 100 : enteredWeight;
-  if (entered.length === 0 || divisor <= 0) return { average: null, weightSum, complete };
+  if (entered.length === 0 || divisor <= 0) return { average: null, weightSum, enteredWeight, complete };
   const total = entered.reduce((s, x) => s + (x.score as number) * x.weight, 0);
-  return { average: stabilize(total / divisor), weightSum, complete };
+  return { average: stabilize(total / divisor), weightSum, enteredWeight, complete };
 }

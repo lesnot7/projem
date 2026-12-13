@@ -19,7 +19,7 @@ describe('create kuralları', () => {
     const { repos, a } = await setup();
     await repos.gradeComponents.create({ ...base, courseId: a.id, kind: 'final' });
     const p = repos.gradeComponents.create({ ...base, courseId: a.id, kind: 'final' });
-    await expect(p).rejects.toThrow('Bir derste en fazla bir Final bileşeni olabilir.');
+    await expect(p).rejects.toThrow('Bir derste en fazla bir Final olabilir.');
     await expect(p).rejects.toMatchObject({ code: 'DUPLICATE_FINAL' });
     expect(await repos.gradeComponents.listByCourse(a.id)).toHaveLength(1);
   });

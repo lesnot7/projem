@@ -23,7 +23,7 @@ export type ExamKind = 'final' | 'makeup';
 export type GradeStatus = 'pass' | 'fail' | 'pending';
 
 export type GradeWarningCode =
-  | 'WEIGHT_SUM' // ağırlık toplamı 100 değil; hedef hesabı kapalı
+  | 'WEIGHT_SUM' // ağırlık toplamı 100 değil; durum `pending`, hedef hesabı kapalı
   | 'ASSUMED_ZERO' // girilmemiş diğer bileşenler hedefte 0 varsayıldı
   | 'DUPLICATE_KIND' // birden çok final/makeup; en güncel satır kullanıldı
   | 'MAKEUP_WITHOUT_FINAL' // final yok; bütünleme yok sayıldı
@@ -35,6 +35,9 @@ export type GradeWarningCode =
 export interface GradeWarning {
   code: GradeWarningCode;
   exam?: ExamKind;
+  /** Yalnızca `WEIGHT_SUM`: tüm bileşenlerin ve notu girilenlerin ağırlık toplamı. */
+  weightSum?: number;
+  enteredWeight?: number;
 }
 
 export interface GradeResult {

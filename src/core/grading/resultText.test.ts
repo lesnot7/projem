@@ -13,9 +13,9 @@ describe('statusLabel', () => {
 });
 
 describe('averageText', () => {
-  it('tam sayıysa tek sayı, ham farklıysa ham da gösterilir, yoksa tire', () => {
+  it('tam sayıysa tek sayı, yuvarlanmamış değer farklıysa o da gösterilir, yoksa tire', () => {
     expect(averageText({ average: 64, rounded: 64 })).toBe('64');
-    expect(averageText({ average: 59.5, rounded: 60 })).toBe('60 (ham 59,5)');
+    expect(averageText({ average: 59.5, rounded: 60 })).toBe('60 (59,5 yuvarlandı)');
     expect(averageText({ average: null, rounded: null })).toBe('—');
   });
 });
@@ -42,13 +42,13 @@ describe('Kabul örnekleri (metin düzeyi)', () => {
     expect(targetLines(r)).toEqual([]);
   });
 
-  it('3: ödev boş → ort. 55; ödev 100 → ham 59,5 → "60 (ham 59,5)", Geçti', () => {
+  it('3: ödev boş → ort. 55; ödev 100 → 59,5 → "60 (59,5 yuvarlandı)", Geçti', () => {
     const odev = (s: number | null) => comp('regular', 10, s);
     const a = calculateGrade(course60, [vize(65, 30), odev(null), comp('final', 60, 50)]);
     expect(averageText(a)).toBe('55');
     expect(statusLabel(a.status)).toBe('Henüz belli değil');
     const b = calculateGrade(course60, [vize(65, 30), odev(100), comp('final', 60, 50)]);
-    expect(averageText(b)).toBe('60 (ham 59,5)');
+    expect(averageText(b)).toBe('60 (59,5 yuvarlandı)');
     expect(statusLabel(b.status)).toBe('Geçti');
   });
 });

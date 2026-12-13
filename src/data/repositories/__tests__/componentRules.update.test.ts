@@ -20,7 +20,7 @@ describe('update kuralları', () => {
   it('kind değişikliği KIND_IMMUTABLE ile reddedilir; kayıt değişmez', async () => {
     const { repos, vize } = await setup();
     const p = repos.gradeComponents.update(vize.id, { kind: 'final', score: 90 });
-    await expect(p).rejects.toThrow('Bileşen türü değiştirilemez.');
+    await expect(p).rejects.toThrow('Sınav / ödev türü değiştirilemez.');
     await expect(p).rejects.toMatchObject({ code: 'KIND_IMMUTABLE' });
     expect((await repos.gradeComponents.getById(vize.id))?.score).toBeNull();
   });
@@ -29,7 +29,7 @@ describe('update kuralları', () => {
     const { repos, b, vize } = await setup();
     const p = repos.gradeComponents.update(vize.id, { courseId: b.id });
     await expect(p).rejects.toMatchObject({ code: 'COURSE_IMMUTABLE' });
-    await expect(p).rejects.toThrow('Bileşen başka derse taşınamaz.');
+    await expect(p).rejects.toThrow('Kayıt başka derse taşınamaz.');
     expect((await repos.gradeComponents.getById(vize.id))?.courseId).not.toBe(b.id);
   });
 

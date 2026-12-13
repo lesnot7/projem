@@ -50,7 +50,9 @@ export function calculateGrade(
   );
 
   const warnings: GradeWarning[] = [...resolved.warnings];
-  if (slots.length > 0 && info.weightSum !== 100) warnings.push({ code: 'WEIGHT_SUM' });
+  if (slots.length > 0 && info.weightSum !== 100) {
+    warnings.push({ code: 'WEIGHT_SUM', weightSum: info.weightSum, enteredWeight: info.enteredWeight });
+  }
   if (belowFinalMin) warnings.push({ code: 'FINAL_MIN_FAILED' });
 
   const finalSlot = slots.find((s) => s.kind === 'final');

@@ -26,8 +26,27 @@ describe('warningMessage', () => {
     );
   });
 
+  it('WEIGHT_SUM < 100: eksik ağırlığı ve girilen ağırlığı söyler', () => {
+    const text = warningMessage({ code: 'WEIGHT_SUM', weightSum: 30, enteredWeight: 30 });
+    expect(text).toBe(
+      'Toplam ağırlık %30; kalan %70\'i de ekleyince sonuç netleşir. Ortalama yalnızca girilen %30 üzerinden hesaplandı.',
+    );
+  });
+
+  it('WEIGHT_SUM < 100 ama hiçbir not girilmemişse ikinci cümle yoktur', () => {
+    expect(warningMessage({ code: 'WEIGHT_SUM', weightSum: 40, enteredWeight: 0 })).toBe(
+      'Toplam ağırlık %40; kalan %60\'i de ekleyince sonuç netleşir.',
+    );
+  });
+
+  it('WEIGHT_SUM > 100: fazla olduğunu söyler', () => {
+    expect(warningMessage({ code: 'WEIGHT_SUM', weightSum: 120, enteredWeight: 120 })).toBe(
+      'Ağırlık toplamı %120; %100\'ü geçmemeli.',
+    );
+  });
+
   it('ASSUMED_ZERO ve GUARANTEED beklenen cümleleri verir', () => {
-    expect(warningMessage({ code: 'ASSUMED_ZERO' })).toBe('Girilmemiş diğer bileşenler 0 varsayıldı.');
+    expect(warningMessage({ code: 'ASSUMED_ZERO' })).toBe('Girilmemiş diğer sınav / ödevler 0 varsayıldı.');
     expect(warningMessage({ code: 'GUARANTEED' })).toBe('Geçme notunu şimdiden garantiledin.');
   });
 });

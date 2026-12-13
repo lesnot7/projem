@@ -9,10 +9,11 @@ import {
   type GradeStatus,
 } from '@/core/grading';
 
-const STATUS_COLOR: Record<GradeStatus, string> = {
-  pass: '#15803d',
-  fail: '#b91c1c',
-  pending: '#6b7280',
+/** Rozet renkleri (açık zemin + koyu yazı; anlam yine metinle verilir, yalnızca renge bağlı değil). */
+const STATUS_PILL: Record<GradeStatus, { bg: string; fg: string }> = {
+  pass: { bg: '#dcfce7', fg: '#166534' },
+  fail: { bg: '#fee2e2', fg: '#991b1b' },
+  pending: { bg: '#f3f4f6', fg: '#374151' },
 };
 
 /** Sonuç özeti: ortalama, durum, "en az X almalısın" satırları ve uyarılar. Hesap `core/grading`'de. */
@@ -21,7 +22,7 @@ export function GradeSummaryCard({ result, hasComponents }: { result: GradeResul
     return (
       <View style={styles.card}>
         <Text style={styles.title}>Sonuç</Text>
-        <Text style={styles.info}>Sonucu görmek için not bileşeni ekle.</Text>
+        <Text style={styles.info}>Sonucu görmek için sınav / ödev ekle.</Text>
       </View>
     );
   }
@@ -31,9 +32,11 @@ export function GradeSummaryCard({ result, hasComponents }: { result: GradeResul
       <Text style={styles.title}>Sonuç</Text>
       <View style={styles.row}>
         <Text style={styles.average}>Ortalama: {averageText(result)}</Text>
-        <Text style={[styles.status, { color: STATUS_COLOR[result.status] }]}>
-          {statusLabel(result.status)}
-        </Text>
+        <View style={[styles.pill, { backgroundColor: STATUS_PILL[result.status].bg }]}>
+          <Text style={[styles.status, { color: STATUS_PILL[result.status].fg }]}>
+            {statusLabel(result.status)}
+          </Text>
+        </View>
       </View>
       {lines.map((line) => (
         <Text key={line} style={styles.target}>
@@ -52,9 +55,11 @@ export function GradeSummaryCard({ result, hasComponents }: { result: GradeResul
 const styles = StyleSheet.create({
   card: { backgroundColor: '#ffffff', borderRadius: 12, borderWidth: 1, borderColor: '#e5e7eb', padding: 14, gap: 6 },
   title: { fontSize: 13, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  average: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  status: { fontSize: 16, fontWeight: '700' },
+  // Uzun metinler ("Henüz belli değil") sığmazsa alt satıra geçer; metinler birbirine yapışmaz.
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6 },
+  average: { fontSize: 18, fontWeight: '700', color: '#111827', flexShrink: 1 },
+  pill: { borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12 },
+  status: { fontSize: 14, fontWeight: '700' },
   target: { fontSize: 15, color: '#1f2937' },
   warning: { fontSize: 13, color: '#92400e' },
   info: { fontSize: 14, color: '#6b7280' },

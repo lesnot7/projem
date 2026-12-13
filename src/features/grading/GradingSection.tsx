@@ -2,8 +2,10 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { replacedFinalId } from '@/core/grading';
 import { ComponentList } from './ComponentList';
 import { GradeSummaryCard } from './GradeSummaryCard';
+import { toGradingComponent } from './toGradingComponent';
 import { useGrading } from './useGrading';
 
 /** Ders detayındaki not bölümü: sonuç özeti + bileşen listesi. */
@@ -24,7 +26,11 @@ export function GradingSection({ courseId }: { courseId: string }) {
   return (
     <View style={styles.wrap}>
       <GradeSummaryCard result={result} hasComponents={components.length > 0} />
-      <ComponentList courseId={courseId} components={components} />
+      <ComponentList
+        courseId={courseId}
+        components={components}
+        replacedFinalId={replacedFinalId(components.map(toGradingComponent))}
+      />
     </View>
   );
 }

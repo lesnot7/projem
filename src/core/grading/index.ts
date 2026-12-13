@@ -32,3 +32,4 @@ export type {
   ComponentFormResult,
   ComponentFormValues,
 } from './componentForm';
+export { replacedFinalId } from './replacedFinal';

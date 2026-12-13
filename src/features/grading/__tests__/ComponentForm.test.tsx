@@ -100,7 +100,7 @@ describe('ComponentForm: düzenleme ve silme', () => {
     await screen.findByDisplayValue('Final');
 
     await press('Sil');
-    expect(lastAlert().message).toMatch(/Bütünleme bileşeni ve notu da birlikte silinecek/);
+    expect(lastAlert().message).toMatch(/Bütünleme sınavı ve notu da birlikte silinecek/);
     lastAlert().buttons.find((b) => b.text === 'Sil')?.onPress?.();
     await waitFor(() => expect(router.back).toHaveBeenCalled());
     expect(await repos.gradeComponents.listByCourse(course.id)).toEqual([]);
@@ -114,17 +114,17 @@ describe('ComponentForm: düzenleme ve silme', () => {
     await render(<ComponentForm courseId={course.id} componentId={fin.id} />, { wrapper });
     await screen.findByDisplayValue('Final');
     await press('Sil');
-    expect(lastAlert().message).toBe('‘Final’ bileşeni silinecek.');
+    expect(lastAlert().message).toBe('‘Final’ silinecek.');
     expect(lastAlert().buttons.find((b) => b.text === 'İptal')?.onPress).toBeUndefined();
     expect(await repos.gradeComponents.getById(fin.id)).not.toBeNull();
     expect(router.back).not.toHaveBeenCalled();
     alert.mockRestore();
   });
 
-  it('olmayan bileşen için "Bileşen bulunamadı."', async () => {
+  it('olmayan bileşen için "Sınav / ödev bulunamadı."', async () => {
     const { course, wrapper } = await setupGradingHarness();
     await render(<ComponentForm courseId={course.id} componentId="yok" />, { wrapper });
-    expect(await screen.findByText('Bileşen bulunamadı.')).toBeTruthy();
+    expect(await screen.findByText('Sınav / ödev bulunamadı.')).toBeTruthy();
   });
 
   it('kaydedilmemiş değişiklik varken çıkış engellenir (guard bağlı)', async () => {

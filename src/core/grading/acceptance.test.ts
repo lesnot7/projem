@@ -77,8 +77,28 @@ describe('calculateGrade — motor davranışı', () => {
 
   it('ağırlık toplamı ≠ 100: WEIGHT_SUM uyarısı, hedef kapalı, normalize yok', () => {
     const r = calculateGrade(course60, [comp('regular', 30, 55), comp('final', 60, null)]);
-    expect(r.warnings).toContainEqual({ code: 'WEIGHT_SUM' });
+    expect(r.warnings).toContainEqual({ code: 'WEIGHT_SUM', weightSum: 90, enteredWeight: 30 });
     expect(r.target).toBeNull();
+  });
+
+  it('yalnızca Vize %30 = 60 girildi (final eklenmedi): ortalama 60, Henüz belli değil, Kaldı değil', () => {
+    const r = calculateGrade(course60, [comp('regular', 30, 60)]);
+    expect(r.average).toBe(60);
+    expect(r.status).toBe('pending');
+    expect(r.warnings).toContainEqual({ code: 'WEIGHT_SUM', weightSum: 30, enteredWeight: 30 });
+    expect(r.target).toBeNull();
+  });
+
+  it('toplam > 100 (60+60): pending ve WEIGHT_SUM uyarısı', () => {
+    const r = calculateGrade(course60, [comp('regular', 60, 100), comp('final', 60, 100)]);
+    expect(r.status).toBe('pending');
+    expect(r.warnings).toContainEqual({ code: 'WEIGHT_SUM', weightSum: 120, enteredWeight: 120 });
+  });
+
+  it('toplam ≠ 100 olsa da final baraj altındaysa kesin Kaldı', () => {
+    const r = calculateGrade(course60, [comp('regular', 30, 100), comp('final', 40, 45)]);
+    expect(r.status).toBe('fail');
+    expect(r.warnings).toContainEqual({ code: 'FINAL_MIN_FAILED' });
   });
 
   it('girilmemiş diğer bileşen: hedefte ASSUMED_ZERO', () => {

@@ -10,34 +10,52 @@ function weightText(c: GradeComponent): string {
   return c.kind === 'makeup' ? 'Ağırlık yok (Final’in yerine geçer)' : `Ağırlık %${formatNumber(c.weight)}`;
 }
 
+/** Normal sınav/ödevlerde tür etiketi gösterilmez; yalnızca Final ve Bütünleme etiketlenir. */
+function metaText(c: GradeComponent): string {
+  return c.kind === 'regular' ? weightText(c) : `${KIND_LABEL[c.kind]} · ${weightText(c)}`;
+}
+
 /** Dersin not bileşenleri. Satıra dokununca düzenleme, düğme ile ekleme ekranı açılır. */
-export function ComponentList({ courseId, components }: { courseId: string; components: GradeComponent[] }) {
+export function ComponentList({
+  courseId,
+  components,
+  replacedFinalId = null,
+}: {
+  courseId: string;
+  components: GradeComponent[];
+  /** Bütünleme notu girildiği için hesapta geçersiz kalan Final'in id'si (`core/grading/replacedFinalId`). */
+  replacedFinalId?: string | null;
+}) {
   const router = useRouter();
   const total = components.reduce((sum, c) => sum + (c.kind === 'makeup' ? 0 : c.weight), 0);
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>Not bileşenleri</Text>
-      {components.length === 0 ? <Text style={styles.empty}>Henüz bileşen eklenmedi.</Text> : null}
-      {components.map((c) => (
-        <Pressable
-          key={c.id}
-          accessibilityRole="button"
-          accessibilityLabel={c.name}
-          onPress={() => router.push(`/course/${courseId}/component/${c.id}`)}
-          style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
-        >
-          <View style={styles.flex}>
-            <Text style={styles.name}>{c.name}</Text>
-            <Text style={styles.meta}>
-              {KIND_LABEL[c.kind]} · {weightText(c)}
+      <Text style={styles.title}>Sınavlar ve notlar</Text>
+      {components.length === 0 ? <Text style={styles.empty}>Henüz sınav / ödev eklenmedi.</Text> : null}
+      {components.map((c) => {
+        const replaced = c.id === replacedFinalId;
+        return (
+          <Pressable
+            key={c.id}
+            accessibilityRole="button"
+            accessibilityLabel={c.name}
+            onPress={() => router.push(`/course/${courseId}/component/${c.id}`)}
+            style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
+          >
+            <View style={styles.flex}>
+              <Text style={styles.name}>{c.name}</Text>
+              <Text style={styles.meta}>{metaText(c)}</Text>
+              {replaced ? <Text style={styles.replaced}>(Yerine bütünleme geçerli)</Text> : null}
+            </View>
+            <Text style={[styles.score, replaced ? styles.scoreReplaced : null]}>
+              {c.score === null ? 'Girilmedi' : formatNumber(c.score)}
             </Text>
-          </View>
-          <Text style={styles.score}>{c.score === null ? 'Girilmedi' : formatNumber(c.score)}</Text>
-        </Pressable>
-      ))}
+          </Pressable>
+        );
+      })}
       {components.length > 0 ? <Text style={styles.meta}>Toplam ağırlık %{formatNumber(total)}</Text> : null}
-      <Button title="Bileşen ekle" onPress={() => router.push(`/course/${courseId}/component/new`)} />
+      <Button title="Sınav / ödev ekle" onPress={() => router.push(`/course/${courseId}/component/new`)} />
     </View>
   );
 }
@@ -61,4 +79,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '600', color: '#111827' },
   meta: { fontSize: 13, color: '#6b7280' },
   score: { fontSize: 16, fontWeight: '700', color: '#1f2937' },
+  // Soluk ama okunur kalır (kontrast ≥ 4,5:1); anlamı "(Yerine bütünleme geçerli)" yazısı taşır.
+  scoreReplaced: { fontWeight: '400', color: '#6b7280' },
+  replaced: { fontSize: 12, fontStyle: 'italic', color: '#6b7280' },
 });

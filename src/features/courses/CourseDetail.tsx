@@ -1,4 +1,4 @@
-import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -37,14 +37,13 @@ export function CourseDetail({ courseId, children }: { courseId: string; childre
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 16 + bottomInset }]}>
-      <Stack.Screen options={{ title: course.name }} />
       <Text style={styles.name}>{course.name}</Text>
       {course.term ? <Text style={styles.meta}>{course.term}</Text> : null}
       <Text style={styles.meta}>
         Haftalık {formatNumber(course.weeklyHours)} saat · Devamsızlık %
         {formatNumber(course.absenceLimitPercent)} · Geçme {formatNumber(course.passingGrade)}
       </Text>
-      <Button title="Düzenle" onPress={() => router.push(`/course/${course.id}/edit`)} />
+      <Button title="Düzenle" variant="secondary" onPress={() => router.push(`/course/${course.id}/edit`)} />
       {children}
     </ScrollView>
   );

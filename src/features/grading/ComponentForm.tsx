@@ -37,7 +37,7 @@ export function ComponentForm({ courseId, componentId }: { courseId: string; com
   }, [form.done, router, courseId]);
 
   const confirmDelete = () =>
-    Alert.alert('Bileşeni sil', deleteMessage(form.values.name, form.deleteCascades), [
+    Alert.alert('Sınav / ödevi sil', deleteMessage(form.values.name, form.deleteCascades), [
       { text: 'İptal', style: 'cancel' },
       { text: 'Sil', style: 'destructive', onPress: () => void form.remove() },
     ]);
@@ -46,7 +46,7 @@ export function ComponentForm({ courseId, componentId }: { courseId: string; com
   if (form.notFound) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>Bileşen bulunamadı.</Text>
+        <Text style={styles.message}>Sınav / ödev bulunamadı.</Text>
         <Button title="Geri dön" variant="secondary" onPress={leave} />
       </View>
     );
