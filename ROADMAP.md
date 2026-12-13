@@ -1,6 +1,6 @@
 # Yol Haritası
 
-Aktif faz: **Faz 3** (kod tamam; cihaz doğrulaması bekliyor) — sıradaki: Faz 4 Pomodoro
+Aktif faz: **Faz 4** (kod tamam; Faz 3 ve Faz 4 cihaz doğrulaması bekliyor)
 
 ## Faz 1 — Veri Katmanı + Ders Yönetimi + JSON Yedekleme
 - [x] Expo + TS + Expo Router iskeleti, Jest kurulumu
@@ -64,6 +64,7 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
   Bütünleme girilince Final soluk + "(Yerine bütünleme geçerli)"; "Düzenle" ikincil buton, başlık "Ders detayı"; "Sınavlar ve notlar" / "Sınav / ödev ekle"
 - [ ] Satır içi kartlar (Faz 2 / Adım 6): yeni derste Vize %40 + Final %60 hazır gelir; not/ağırlık yazıp alandan çıkınca sonuç kartı güncellenir; kart değerleri klavyenin arkasında kalmaz (Android + iOS); `+ Sınav ekle` yeni kartın adına odaklanır; Final silerken bütünleme uyarısı; geçersiz not hata gösterir, kaydedilmez
 - [ ] Devamsızlık (Faz 3): ders formunda "Dönem hafta sayısı" (14) ve uygulama saati > 0 iken "Uygulama devamsızlık sınırı"; ders detayında özet kartı limit/kalan hakkı gösterir; Bugün/Dün ve GG.AA.YYYY girişi (gece 00:00–02:59'da bugün doğru); teori/uygulama saati 0 olan tür kapalı; kayıt silme onayı; alttaki form alanları klavyenin arkasında kalmaz; v2 veritabanıyla açılınca dersler 14 hafta alır, eski yedek (v2) yüklenir
+- [ ] Pomodoro (Faz 4): Başlat → arka plana at / ekranı kilitle → bitişte bildirim gelir (izin istemi çıkar, Android'de "Pomodoro" kanalı); geri açınca sayaç kaymamış; uygulamayı tamamen kapatıp bitişten sonra aç: oturum tamamlanmış, "bitti" uyarısı ve bugünün sayacı doğru; duraklat/devam (kalan süre korunur, yeni bildirim); iptal (bildirim gelmez, sayaç artmaz); bildirim iiznini reddet: sayaç yine çalışır; 25/5, 50/10, özel süre (kapatıp açınca hatırlanır); ders etiketi; gece yarısı civarı biten oturum o günün sayacına yazılır; Özel süre alanları klavyenin arkasında kalmaz; Pomodoro sekmesi yedekleme sürerken de açılır, yedek dosyasında `pomodoro.active` yok
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
@@ -100,10 +101,12 @@ Kurallar: `ARCHITECTURE.md` → "Devamsızlık Kuralları".
 **Kabul:** Limit ders başına ayarlanabilir; kalan hak doğru hesaplanır.
 
 ## Faz 4 — Pomodoro (Zaman Damgalı + Bildirimli)
-- [ ] `core/pomodoro`: bitiş zaman damgası ile kalan süre
-- [ ] `expo-notifications` ile bitiş bildirimi
-- [ ] İsteğe bağlı ders etiketi, basit günlük sayaç
-- [ ] Arka plan/yeniden açma testi
+Kurallar: `ARCHITECTURE.md` → "Pomodoro".
+- [x] 1–2. `core/pomodoro`: zaman damgalı durum makinesi (başlat/duraklat/devam/iptal), serileştirme, hazır/özel süre, günlük sayaç + testler
+- [x] 3. `MetaRepository` (`pomodoro.active`, yedeğe girmez); `completedAt = endAt` kuralı
+- [x] 4. `expo-notifications` (yerel bildirim, Android kanalı, izin reddi toleransı); `features/*` arası lint yasağı genişletildi
+- [x] 5–7. `usePomodoro` (`AppState` ile yeniden hesap), süre/ders seçici, sayaç ekranı, Pomodoro sekmesi
+- [ ] Cihazda doğrulama: aşağıdaki kontrol listesi
 
 **Kabul:** Uygulama arka plandayken sayaç kaymaz, bitişte bildirim gelir.
 

@@ -63,14 +63,15 @@ src/
                           warningMessages (tüm GradeWarningCode → Türkçe), resultText (durum/ortalama/"en az X" metinleri)
     attendance/           Devamsızlık (Faz 3): limit/kalan hak/durum (calculateAttendance), yerel takvim günü yardımcıları (dates),
                           form doğrulama (validateAbsence, allowedAbsenceTypes), Türkçe metinler (resultText)
-    pomodoro/
+    pomodoro/             Zamanlayıcı durum makinesi (Faz 4): start/pause/resume/cancel, kalan süre ve bitiş zaman damgasından, durum (de)serileştirme,
+                          hazır/özel süre doğrulama, günlük sayaç (yerel gün), formatClock
   data/
     db.ts
     transaction.ts        runInTransaction (BEGIN / SAVEPOINT, kök çağrılar sıralı)
     migrations/
     repositories/         Arayüzler + SQLite implementasyonu
     backup/               Dışa/içe aktarma (merge/restore), otomatik yedek, son yedek zamanı (meta), BackupService
-  features/<modül>/       Hook'lar, modüle özel bileşenler (courses, backup, grading, attendance)
+  features/<modül>/       Hook'lar, modüle özel bileşenler (courses, backup, grading, attendance, pomodoro)
   features/shared/        Özellikler arası ortak kod: RepositoryProvider, useUnsavedChangesGuard, testUtils/mockExpoRouter
   ui/                     Ortak bileşenler (Button, TextField, ActionFooter: sabit alt çubuk), useResponsiveLayout,
                           useBottomInset, useScrollIntoView (+ saf scrollTargetY: odaktaki alan klavyenin üstünde)
@@ -122,8 +123,18 @@ fixtures/backups/         Altın yedek dosyaları (v<N>.json), değiştirilmez
 
 **Kapsam dışı:** muafiyet/rapor sayımı, hafta/gün bazlı yoklama takvimi, devamsızlık bildirimi.
 
-## Pomodoro
-Başlangıçta `plannedEndAt` kaydedilir; kalan süre `plannedEndAt - now` ile hesaplanır. Arka plana geçişte sayaç kaymaz; bitişte yerel bildirim tetiklenir.
+## Pomodoro (Faz 4, V1)
+**Zaman:** sayaç `setInterval` sayımına güvenmez. Çalışırken `endAtMs = başlangıç + süre`; kalan süre her zaman `endAtMs − şimdi` (saat geri alınırsa oturum süresini aşmaz). Saniyelik tik yalnızca ekranı tazeler; `AppState` `active` olunca gerçek saatten yeniden kontrol edilir. Duraklatınca kalan süre (`remainingMs`) saklanır, devam edince `endAt = şimdi + kalan`.
+
+**Kalıcılık:** çalışan sayaç `meta` tablosunda `pomodoro.active` (JSON; `MetaRepository`): cihaza özgü, **yedeğe girmez**, restore/merge etkilemez. "Temizlemek" = boş metin yazmak (fiziksel DELETE yok). Bozuk/eksik değer güvenle `idle` olur. Süre tercihleri `settings`'te (`pomodoro.workMin`/`breakMin`, 1–180 dk; yedeğe girer).
+
+**Oturum kaydı (`focus_sessions`):** başlayınca satır `completedAt = null` ile yazılır. Süre dolunca `completedAt` = oturumun **gerçek bitiş zamanı** (`endAt`); uygulama kapalıyken dolsa bile açılış anı yazılmaz (gece başlayan oturum ertesi günün sayacına kaymaz). Yedek geri yüklemesi satırı gizlediyse tamamlama hatası yutulur, sayaç kapanır. İptal = satır soft-delete (istatistiği bozmaz). Bitmemiş satırlar sayılmaz. Günlük sayaç: `completedAt`'in **yerel** gününde biten çalışma oturumları (sayı + dakika); mola sayılmaz.
+
+**Akış:** hazır süreler 25/5 ve 50/10 ya da özel (1–180 tam dakika). Aşama bitince **otomatik başlamaz**: ekran sonraki aşamayı önerir, kullanıcı başlatır. Ders etiketi opsiyonel ("Dersiz" veya `courses` listesinden; `features/pomodoro` kendi `useCourseOptions`'ı ile repository'den okur). Sayaç çalışırken süre ve ders seçimi kilitlidir.
+
+**Bildirim (`expo-notifications`, yerel):** `Notifier` arayüzü (`scheduleEnd`, `cancelAll`) `features/pomodoro/notifier.tsx`'te; gerçek uygulama yalnızca `expoNotifier.ts`'te, `app/_layout` sağlar (testlerde no-op). Başlat/devamda bitiş anına tek bildirim kurulur; duraklat/iptalde iptal edilir. Android'de `pomodoro` kanalı (HIGH); izin ilk kullanımda istenir. **İzin reddi veya herhangi bir bildirim hatası sayacı etkilemez** (`scheduleEnd` `false` döner, fırlatmaz). Expo Go'da uzak push yoktur; yerel zamanlanmış bildirim kullanılır. Pil tasarrufu bildirimi geciktirebilir (platform sınırı).
+
+**Lint:** `features/*` arası import yasağı `attendance` ve `pomodoro`'yu da kapsar (`eslint.config.js`).
 
 ## Tablet/Telefon
 `useResponsiveLayout` genişliğe göre tek/çift sütun döner; ekranlar bu hook'a göre düzenlenir.

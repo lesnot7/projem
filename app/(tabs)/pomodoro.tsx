@@ -1,5 +1,5 @@
-import { PomodoroPlaceholder } from '@/features/pomodoro/PomodoroPlaceholder';
+import { PomodoroScreen } from '@/features/pomodoro/PomodoroScreen';
 
-export default function PomodoroScreen() {
-  return <PomodoroPlaceholder />;
+export default function PomodoroTab() {
+  return <PomodoroScreen />;
 }

@@ -10,6 +10,8 @@ import { createRepositories, type Repositories } from '@/data/repositories';
 import { nowIso } from '@/data/repositories/ids';
 import { BackupProvider } from '@/features/backup/BackupProvider';
 import { expoBackupIO } from '@/features/backup/expoBackupIO';
+import { configureNotifications, expoNotifier } from '@/features/pomodoro/expoNotifier';
+import { NotifierProvider } from '@/features/pomodoro/notifier';
 import { RepositoryProvider } from '@/features/shared/RepositoryProvider';
 
 interface Services {
@@ -20,6 +22,11 @@ interface Services {
 export default function RootLayout() {
   const [services, setServices] = useState<Services | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Bildirim kanalı/işleyicisi; başarısız olsa da uygulama ve sayaç çalışır.
+    configureNotifications().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     getDb()
@@ -53,14 +60,16 @@ export default function RootLayout() {
   }
   return (
     <RepositoryProvider repositories={services.repositories}>
-      <BackupProvider service={services.backup} io={expoBackupIO}>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="course/new" options={{ title: 'Yeni ders' }} />
-          <Stack.Screen name="course/[id]/index" options={{ title: 'Ders detayı' }} />
-          <Stack.Screen name="course/[id]/edit" options={{ title: 'Dersi düzenle' }} />
-        </Stack>
-      </BackupProvider>
+      <NotifierProvider notifier={expoNotifier}>
+        <BackupProvider service={services.backup} io={expoBackupIO}>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="course/new" options={{ title: 'Yeni ders' }} />
+            <Stack.Screen name="course/[id]/index" options={{ title: 'Ders detayı' }} />
+            <Stack.Screen name="course/[id]/edit" options={{ title: 'Dersi düzenle' }} />
+          </Stack>
+        </BackupProvider>
+      </NotifierProvider>
     </RepositoryProvider>
   );
 }
