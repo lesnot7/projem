@@ -1,6 +1,6 @@
 # Yol Haritası
 
-Aktif faz: **Faz 2**
+Aktif faz: **Faz 3** (kod tamam; cihaz doğrulaması bekliyor) — sıradaki: Faz 4 Pomodoro
 
 ## Faz 1 — Veri Katmanı + Ders Yönetimi + JSON Yedekleme
 - [x] Expo + TS + Expo Router iskeleti, Jest kurulumu
@@ -63,6 +63,7 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 - [ ] Cihaz testi düzeltmeleri: yalnızca Vize girilince "Henüz belli değil" + ortalama girilen ağırlık üzerinden + "kalan %X" uyarısı; durum rozeti uzun metinde alt satıra geçer;
   Bütünleme girilince Final soluk + "(Yerine bütünleme geçerli)"; "Düzenle" ikincil buton, başlık "Ders detayı"; "Sınavlar ve notlar" / "Sınav / ödev ekle"
 - [ ] Satır içi kartlar (Faz 2 / Adım 6): yeni derste Vize %40 + Final %60 hazır gelir; not/ağırlık yazıp alandan çıkınca sonuç kartı güncellenir; kart değerleri klavyenin arkasında kalmaz (Android + iOS); `+ Sınav ekle` yeni kartın adına odaklanır; Final silerken bütünleme uyarısı; geçersiz not hata gösterir, kaydedilmez
+- [ ] Devamsızlık (Faz 3): ders formunda "Dönem hafta sayısı" (14) ve uygulama saati > 0 iken "Uygulama devamsızlık sınırı"; ders detayında özet kartı limit/kalan hakkı gösterir; Bugün/Dün ve GG.AA.YYYY girişi (gece 00:00–02:59'da bugün doğru); teori/uygulama saati 0 olan tür kapalı; kayıt silme onayı; alttaki form alanları klavyenin arkasında kalmaz; v2 veritabanıyla açılınca dersler 14 hafta alır, eski yedek (v2) yüklenir
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
@@ -90,9 +91,11 @@ Kurallar: `ARCHITECTURE.md` → "Not Hesabı Kuralları".
    - Ödev = 100: ham ortalama 59,5 → 60 ≥ 60 ve Final 50 ≥ 50: "Geçti".
 
 ## Faz 3 — Devamsızlık Takipçisi
-- [ ] `core/attendance`: teori/uygulama limiti, kalan hak, uyarı eşiği
-- [ ] Birim testler
-- [ ] Yoklama ekleme/silme ekranı
+Kurallar: `ARCHITECTURE.md` → "Devamsızlık Kuralları".
+- [x] 1. `core/attendance`: teori/uygulama limiti, kalan hak, durum/eşik (`calculateAttendance`), metinler + birim testler
+- [x] 2. Yerel takvim günü yardımcıları (`dates`) ve `validateAbsence` (tür kilidi) + testler
+- [x] 3. Migration 0003 (`semesterWeeks`, `practiceAbsenceLimitPercent`), yedek v3 (`from: 2` adımı, `fixtures/backups/v3.json`), ders formu alanları
+- [x] 4–7. `features/attendance`: `useAttendance`, özet kartı, kayıt listesi, ekleme formu, ders detayına entegrasyon
 
 **Kabul:** Limit ders başına ayarlanabilir; kalan hak doğru hesaplanır.
 

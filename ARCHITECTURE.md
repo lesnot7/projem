@@ -5,7 +5,7 @@ Tüm tablolarda: `id` (UUID), `updatedAt`, `deletedAt` (soft delete). `createdAt
 
 | Tablo | Alanlar |
 |---|---|
-| `courses` | name, term, weeklyHours, theoryHours, practiceHours, absenceLimitPercent, passingGrade, finalMinGrade |
+| `courses` | name, term, weeklyHours, theoryHours, practiceHours, absenceLimitPercent, semesterWeeks (varsayılan 14), practiceAbsenceLimitPercent (null = genel limit), passingGrade, finalMinGrade |
 | `grade_components` | courseId→courses, name (Vize/Final/Ödev), weight, score (nullable), **kind** (`regular`\|`final`\|`makeup`, NOT NULL DEFAULT `regular`, CHECK; migration 0002) |
 | `absences` | courseId→courses, date, hours, type (theory/practice), note |
 | `focus_sessions` | courseId→courses (nullable), startedAt, plannedEndAt, completedAt (nullable), durationMin, type (work/break) |
@@ -17,7 +17,7 @@ Tüm tablolarda: `id` (UUID), `updatedAt`, `deletedAt` (soft delete). `createdAt
 ## JSON Yedek Formatı
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "exportedAt": "ISO-8601 (UTC, milisaniyeli, Z)",
   "appVersion": "x.y.z",
   "data": {
@@ -61,7 +61,8 @@ src/
     grading/              Not hesabı (Faz 2): ağırlıklı ortalama, yuvarlama, durum, hedef, kind doğrulaması; arayüz kuralları:
                           componentRules (açık türler, silme kaskadı, not girdisi), componentForm (ad önerisi, form doğrulama),
                           warningMessages (tüm GradeWarningCode → Türkçe), resultText (durum/ortalama/"en az X" metinleri)
-    attendance/
+    attendance/           Devamsızlık (Faz 3): limit/kalan hak/durum (calculateAttendance), yerel takvim günü yardımcıları (dates),
+                          form doğrulama (validateAbsence, allowedAbsenceTypes), Türkçe metinler (resultText)
     pomodoro/
   data/
     db.ts
@@ -69,7 +70,7 @@ src/
     migrations/
     repositories/         Arayüzler + SQLite implementasyonu
     backup/               Dışa/içe aktarma (merge/restore), otomatik yedek, son yedek zamanı (meta), BackupService
-  features/<modül>/       Hook'lar, modüle özel bileşenler (courses, backup, grading)
+  features/<modül>/       Hook'lar, modüle özel bileşenler (courses, backup, grading, attendance)
   features/shared/        Özellikler arası ortak kod: RepositoryProvider, useUnsavedChangesGuard, testUtils/mockExpoRouter
   ui/                     Ortak bileşenler (Button, TextField, ActionFooter: sabit alt çubuk), useResponsiveLayout,
                           useBottomInset, useScrollIntoView (+ saf scrollTargetY: odaktaki alan klavyenin üstünde)
@@ -109,6 +110,17 @@ fixtures/backups/         Altın yedek dosyaları (v<N>.json), değiştirilmez
 **Ağırlık toplamı ≠ 100:** sonuç kesin sayılmaz: durum `Henüz belli değil` (baraj altı kesin kayıp hariç), ortalama yalnızca notu girilen bileşenlerin ağırlığı üzerinden hesaplanır (yalnızca Vize %30 = 60 girildiyse ortalama 60; 18 ve "Kaldı" değil), hedef hesabı devre dışı kalır ve `WEIGHT_SUM` uyarısı toplamı taşır: toplam < 100 ise "Toplam ağırlık %30; kalan %70'i de ekleyince sonuç netleşir" (+ girilen ağırlık üzerinden hesaplandığı), toplam > 100 ise "Ağırlık toplamı %120; %100'ü geçmemeli". Tam sayılma koşulu: tüm notlar girilmiş **ve** toplam tam 100.
 
 **Kapsam dışı:** devamsızlık/muafiyet (Faz 3), harf notu ve AGNO (V2).
+
+## Devamsızlık Kuralları (Faz 3, V1 — sabit)
+**Birim:** ders saati (haftalık saatlerle aynı). Devamsızlık satırı `absences`: `date` (yerel takvim günü, `YYYY-MM-DD`; saat içermez, bu yüzden UTC kayması yoktur), `hours` (> 0, ≤ 24, ondalık virgül), `type` (`theory`/`practice`), `note`. Eski yedeklerdeki tam ISO zaman damgası da okunur (gösterimde gün kısmı).
+
+**Limit:** tür başına `toplam = haftalıkSaat(tür) × semesterWeeks`; `limit = floor(round9(toplam × yüzde / 100))` (kayan nokta sapması hakkı düşürmesin). Teori yüzdesi `absenceLimitPercent`; uygulama yüzdesi `practiceAbsenceLimitPercent ?? absenceLimitPercent`. Ders formunda uygulama limiti alanı yalnızca uygulama saati > 0 iken görünür (yeni derste varsayılan 20; boş = genel limit; saat 0 iken `null` kaydedilir). Dönem hafta sayısı 1–52 tam sayı, varsayılan 14 (migration 0003 mevcut derslere 14 yazar, `updatedAt` değişmez).
+
+**Durum (tür başına ve genel):** `kullanılan > limit` → Aşıldı; `= limit` → Limit doldu (limit 0 ise hiç hak yok); `≥ %75` → Kritik; aksi Güvende. Saati olmayan tür hesaba girmez; hiç saat yoksa "Limit tanımlı değil". Genel durum iki türün kötüsüdür (Güvende < Kritik < Limit doldu < Aşıldı). Kalan hak = `max(0, limit − kullanılan)`; aşım ayrıca gösterilir.
+
+**Arayüz:** ders detayında Notlar bölümünün altında "Devamsızlık": özet kartı (rozet + teori/uygulama satırı), kayıt listesi (yeni tarih önce, silme onaylı soft delete) ve ekleme formu. Tarih varsayılanı yerel bugündür (`localDayIso`: `toISOString` kullanılmaz); "Bugün/Dün" kısayolları ve `GG.AA.YYYY` girişi (gerçek olmayan gün, örn. 31.02, reddedilir). Saati olmayan tür (teori/uygulama 0) seçilemez; ilk açık tür seçili gelir. Yerel tarih seçici paketi eklenmedi (Expo Go uyumu).
+
+**Kapsam dışı:** muafiyet/rapor sayımı, hafta/gün bazlı yoklama takvimi, devamsızlık bildirimi.
 
 ## Pomodoro
 Başlangıçta `plannedEndAt` kaydedilir; kalan süre `plannedEndAt - now` ile hesaplanır. Arka plana geçişte sayaç kaymaz; bitişte yerel bildirim tetiklenir.
