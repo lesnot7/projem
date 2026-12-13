@@ -6,13 +6,14 @@ import { replacedFinalId } from '@/core/grading';
 import { ComponentList } from './ComponentList';
 import { GradeSummaryCard } from './GradeSummaryCard';
 import { toGradingComponent } from './toGradingComponent';
+import { useComponentActions } from './useComponentActions';
 import { useGrading } from './useGrading';
 
-/** Ders detayındaki not bölümü: sonuç özeti + bileşen listesi. */
+/** Ders detayındaki not bölümü: canlı sonuç özeti + satır içi düzenlenebilir sınav kartları. */
 export function GradingSection({ courseId }: { courseId: string }) {
   const { components, result, loading, error, refresh } = useGrading(courseId);
+  const actions = useComponentActions(courseId, refresh);
 
-  // Bileşen formundan dönünce sonuç güncellensin.
   useFocusEffect(
     useCallback(() => {
       void refresh();
@@ -27,9 +28,13 @@ export function GradingSection({ courseId }: { courseId: string }) {
     <View style={styles.wrap}>
       <GradeSummaryCard result={result} hasComponents={components.length > 0} />
       <ComponentList
-        courseId={courseId}
         components={components}
         replacedFinalId={replacedFinalId(components.map(toGradingComponent))}
+        focusId={actions.focusId}
+        error={actions.error}
+        onSaved={() => void refresh()}
+        onDelete={(id) => void actions.remove(id)}
+        onAdd={(kind) => void actions.add(kind)}
       />
     </View>
   );

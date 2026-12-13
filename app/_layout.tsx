@@ -58,8 +58,6 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="course/new" options={{ title: 'Yeni ders' }} />
           <Stack.Screen name="course/[id]/index" options={{ title: 'Ders detayı' }} />
-          <Stack.Screen name="course/[id]/component/new" options={{ title: 'Yeni sınav / ödev' }} />
-          <Stack.Screen name="course/[id]/component/[componentId]" options={{ title: 'Sınav / ödevi düzenle' }} />
           <Stack.Screen name="course/[id]/edit" options={{ title: 'Dersi düzenle' }} />
         </Stack>
       </BackupProvider>

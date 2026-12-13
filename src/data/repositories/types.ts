@@ -49,7 +49,10 @@ export interface Repository<T extends BaseEntity> {
 }
 
 /** softDelete bağlı grade_components, absences ve focus_sessions kayıtlarına kaskad eder. */
-export type CourseRepository = Repository<Course>;
+export interface CourseRepository extends Repository<Course> {
+  /** Dersi ve varsayılan Vize %40 / Final %60 bileşenlerini tek transaction'da oluşturur. */
+  createWithDefaults(input: NewEntity<Course>): Promise<Course>;
+}
 
 /** Oluşturma girdisi: `kind` verilmezse `regular`. */
 export type NewGradeComponent = Omit<NewEntity<GradeComponent>, 'kind'> & {

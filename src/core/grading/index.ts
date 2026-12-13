@@ -33,3 +33,5 @@ export type {
   ComponentFormValues,
 } from './componentForm';
 export { replacedFinalId } from './replacedFinal';
+export { DEFAULT_COMPONENTS, defaultNewName } from './defaultComponents';
+export type { DefaultComponent } from './defaultComponents';

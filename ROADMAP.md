@@ -62,6 +62,7 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
   boş not "Girilmedi", `0` "0" görünür; `4,5` girişi; Final silerken bütünleme uyarısı; sonuç kartı kabul örneklerini gösterir
 - [ ] Cihaz testi düzeltmeleri: yalnızca Vize girilince "Henüz belli değil" + ortalama girilen ağırlık üzerinden + "kalan %X" uyarısı; durum rozeti uzun metinde alt satıra geçer;
   Bütünleme girilince Final soluk + "(Yerine bütünleme geçerli)"; "Düzenle" ikincil buton, başlık "Ders detayı"; "Sınavlar ve notlar" / "Sınav / ödev ekle"
+- [ ] Satır içi kartlar (Faz 2 / Adım 6): yeni derste Vize %40 + Final %60 hazır gelir; not/ağırlık yazıp alandan çıkınca sonuç kartı güncellenir; kart değerleri klavyenin arkasında kalmaz (Android + iOS); `+ Sınav ekle` yeni kartın adına odaklanır; Final silerken bütünleme uyarısı; geçersiz not hata gösterir, kaydedilmez
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
@@ -73,6 +74,8 @@ Kurallar: `ARCHITECTURE.md` → "Not Hesabı Kuralları".
 - [x] 3. Repository: `kind` alanı, kural ihlalinde açık hata
 - [x] 4. Gezinti: `(tabs)` = Dersler | Pomodoro | Ayarlar; `course/[id]` ders detayı; `course/[id]/edit` düzenleme
 - [x] 5. Not bileşenleri ekranı + sonuç özeti (ortalama, durum, "en az X", uyarılar)
+
+- [x] 6. Satır içi sınav kartları (Faz 3 öncesi): ayrı form rotaları kaldırıldı; `onBlur` ile kayıt, `+ Sınav ekle`, yeni derse Vize %40 + Final %60 (`createWithDefaults`)
 
 **Kabul:** Aşağıdaki örneklerde testler geçer; ekran sonucu doğru gösterir.
 

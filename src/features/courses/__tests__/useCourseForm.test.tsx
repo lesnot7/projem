@@ -111,7 +111,7 @@ describe('useCourseForm: yeni kayıt', () => {
 
   it('kaydetme hatasında saveError set edilir, done olmaz, tekrar denenebilir', async () => {
     const { repos, wrapper } = await setupHarness();
-    const create = jest.spyOn(repos.courses, 'create').mockRejectedValueOnce(new Error('disk dolu'));
+    const create = jest.spyOn(repos.courses, 'createWithDefaults').mockRejectedValueOnce(new Error('disk dolu'));
     const { result } = await renderHook(() => useCourseForm(), { wrapper });
     await fill(result, validFields);
 

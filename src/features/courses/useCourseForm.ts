@@ -95,7 +95,7 @@ export function useCourseForm(courseId?: string) {
     setErrors({});
     return run(async () => {
       if (courseId !== undefined) await courses.update(courseId, result.value);
-      else await courses.create(result.value);
+      else await courses.createWithDefaults(result.value);
     });
   }, [values, courseId, courses, run]);
 

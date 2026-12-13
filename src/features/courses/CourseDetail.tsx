@@ -1,6 +1,14 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { formatNumber } from '@/core/numbers/formatNumber';
 import { Button } from '@/ui/Button';
@@ -36,7 +44,16 @@ export function CourseDetail({ courseId, children }: { courseId: string; childre
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 16 + bottomInset }]}>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      enabled={Platform.OS === 'android'}
+      behavior={Platform.OS === 'android' ? 'height' : undefined}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[styles.content, { paddingBottom: 16 + bottomInset }]}
+      >
       <Text style={styles.name}>{course.name}</Text>
       {course.term ? <Text style={styles.meta}>{course.term}</Text> : null}
       <Text style={styles.meta}>
@@ -44,12 +61,14 @@ export function CourseDetail({ courseId, children }: { courseId: string; childre
         {formatNumber(course.absenceLimitPercent)} · Geçme {formatNumber(course.passingGrade)}
       </Text>
       <Button title="Düzenle" variant="secondary" onPress={() => router.push(`/course/${course.id}/edit`)} />
-      {children}
-    </ScrollView>
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   message: { fontSize: 16, color: '#374151' },
   content: { padding: 16, gap: 12 },
