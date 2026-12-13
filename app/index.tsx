@@ -1,9 +1,5 @@
-import { Text, View } from 'react-native';
+import { CourseList } from '@/features/courses/CourseList';
 
-export default function Index() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Öğrenci Uygulaması</Text>
-    </View>
-  );
+export default function CoursesScreen() {
+  return <CourseList />;
 }

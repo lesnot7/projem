@@ -6,7 +6,7 @@ Aktif faz: **Faz 1**
 - [x] Expo + TS + Expo Router iskeleti, Jest kurulumu
 - [x] SQLite bağlantısı + migration altyapısı (`meta.schemaVersion`)
 - [x] Repository arayüzleri + SQLite implementasyonu (soft delete, UUID)
-- [ ] Ders CRUD ekranları
+- [x] Ders CRUD ekranları
 - [ ] JSON dışa aktarma / içe aktarma (`expo-file-system` + `expo-sharing`)
 
 **Kabul:** Ders ekle/düzenle/sil çalışır; dışa aktarılan yedek temiz kurulumda geri yüklenir.
