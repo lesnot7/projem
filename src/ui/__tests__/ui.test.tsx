@@ -1,6 +1,9 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+
+import { ActionFooter } from '../ActionFooter';
 import { Button } from '../Button';
 import { TextField } from '../TextField';
 import { columnsForWidth } from '../columnsForWidth';
@@ -55,6 +58,35 @@ describe('Button', () => {
     await render(<Button title="Kaydet" onPress={onPress} disabled />);
     await fireEvent.press(screen.getByText('Kaydet'));
     expect(onPress).not.toHaveBeenCalled();
+  });
+});
+
+describe('ActionFooter', () => {
+  const bottomPadding = () =>
+    ReactNative.StyleSheet.flatten(screen.getByTestId('action-footer').props.style).paddingBottom;
+  const withInset = (bottom: number) => (
+    <SafeAreaInsetsContext.Provider value={{ top: 0, left: 0, right: 0, bottom }}>
+      <ActionFooter>
+        <Button title="Kaydet" onPress={() => {}} />
+      </ActionFooter>
+    </SafeAreaInsetsContext.Provider>
+  );
+
+  it('çocukları gösterir', async () => {
+    await render(withInset(0));
+    expect(screen.getByRole('button', { name: 'Kaydet' })).toBeTruthy();
+  });
+
+  it('güvenli alan yokken en az 12 dp alt boşluk bırakır', async () => {
+    await render(<ActionFooter><Button title="Kaydet" onPress={() => {}} /></ActionFooter>);
+    expect(bottomPadding()).toBe(12);
+  });
+
+  it('küçük güvenli alanda 12 dp, büyükte güvenli alan kadar boşluk bırakır', async () => {
+    const { rerender } = await render(withInset(4));
+    expect(bottomPadding()).toBe(12);
+    await rerender(withInset(34));
+    expect(bottomPadding()).toBe(34);
   });
 });
 

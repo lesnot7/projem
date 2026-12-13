@@ -19,8 +19,8 @@ Kurallar: her adım ≤150 satır, her adım sonrası `npm run check`, grup baş
 Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 
 ### Grup A — Cihazda görülen hatalar
-- [ ] 1. `ActionFooter` (`src/ui`): Kaydet/Sil kaydırılan alanın dışında, sabit alt çubukta; güvenli alan boşluğu + en az 12 dp
-- [ ] 2. `useScrollIntoView` (`src/ui`): odaktaki alan klavyenin üstünde görünür kalır; saf `scrollTargetY` + testler;
+- [x] 1. `ActionFooter` (`src/ui`): Kaydet/Sil kaydırılan alanın dışında, sabit alt çubukta; güvenli alan boşluğu + en az 12 dp
+- [x] 2. `useScrollIntoView` (`src/ui`): odaktaki alan klavyenin üstünde görünür kalır; saf `scrollTargetY` + testler;
   `KeyboardAvoidingView` çift düzeltme yapıyorsa kaldırılır (hazır klavye paketleri Expo Go'da çalışmaz, saf RN)
 
 ### Grup B — Yedekleme anlamı ve sağlamlık

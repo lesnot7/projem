@@ -11,10 +11,11 @@ import {
   View,
 } from 'react-native';
 
+import { ActionFooter } from '@/ui/ActionFooter';
 import { Button } from '@/ui/Button';
 import { TextField } from '@/ui/TextField';
-import { useBottomInset } from '@/ui/useBottomInset';
 import { useResponsiveLayout } from '@/ui/useResponsiveLayout';
+import { useScrollIntoView } from '@/ui/useScrollIntoView';
 import { COURSE_FORM_FIELDS } from './courseFormFields';
 import { useCourseForm } from './useCourseForm';
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
@@ -23,8 +24,8 @@ import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
 export function CourseForm({ courseId }: { courseId?: string }) {
   const router = useRouter();
   const { columns } = useResponsiveLayout();
-  const bottomInset = useBottomInset();
   const form = useCourseForm(courseId);
+  const { scrollRef, scrollViewProps, groupProps, field } = useScrollIntoView();
   useUnsavedChangesGuard(form.isDirty);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -59,8 +60,8 @@ export function CourseForm({ courseId }: { courseId?: string }) {
     );
   }
 
-  // Android: klavye açılınca içerik küçülür (alt alanlar kapanmaz). iOS: ScrollView, odaktaki
-  // alanı klavyenin üstüne kendisi kaydırır (başlık yüksekliği ofseti gerektirmez).
+  // Android: klavye açılınca içerik küçülür (KAV); iOS'ta KAV kapalı. Odaktaki alanı
+  // her iki platformda useScrollIntoView klavyenin üstüne kaydırır.
   return (
     <KeyboardAvoidingView
       style={styles.flex}
@@ -68,14 +69,21 @@ export function CourseForm({ courseId }: { courseId?: string }) {
       behavior={Platform.OS === 'android' ? 'height' : undefined}
     >
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: 16 + bottomInset }]}
+        ref={scrollRef}
+        {...scrollViewProps}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 16 }]}
         keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
       >
-        <View style={styles.grid}>
+        <View style={styles.grid} {...groupProps}>
           {COURSE_FORM_FIELDS.map((spec) => (
-            <View key={spec.field} style={columns === 2 && !spec.full ? styles.half : styles.full}>
+            <View
+              key={spec.field}
+              style={columns === 2 && !spec.full ? styles.half : styles.full}
+              onLayout={field(spec.field).onLayout}
+            >
               <TextField
+                onFocus={field(spec.field).onFocus}
+                onBlur={field(spec.field).onBlur}
                 label={spec.label}
                 value={form.values[spec.field]}
                 onChangeText={(text) => form.setField(spec.field, text)}
@@ -87,13 +95,13 @@ export function CourseForm({ courseId }: { courseId?: string }) {
           ))}
         </View>
         {form.saveError ? <Text style={styles.error}>{form.saveError}</Text> : null}
-        <View style={styles.actions}>
-          <Button title="Kaydet" disabled={form.saving} onPress={() => void form.save()} />
-          {form.isEdit ? (
-            <Button title="Sil" variant="danger" disabled={form.saving} onPress={confirmDelete} />
-          ) : null}
-        </View>
       </ScrollView>
+      <ActionFooter>
+        <Button title="Kaydet" disabled={form.saving} onPress={() => void form.save()} />
+        {form.isEdit ? (
+          <Button title="Sil" variant="danger" disabled={form.saving} onPress={confirmDelete} />
+        ) : null}
+      </ActionFooter>
     </KeyboardAvoidingView>
   );
 }
@@ -107,5 +115,4 @@ const styles = StyleSheet.create({
   full: { width: '100%', paddingHorizontal: 6 },
   half: { width: '50%', paddingHorizontal: 6 },
   error: { color: '#dc2626', marginBottom: 12 },
-  actions: { gap: 12, marginTop: 8 },
 });
