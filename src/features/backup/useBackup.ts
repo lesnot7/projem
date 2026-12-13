@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { errorMessage } from '@/core/errors/errorMessage';
-import type { ImportMode, ImportResult } from '@/data/backup';
+import type { AutoBackupEntry, ImportMode, ImportResult } from '@/data/backup';
 import { useBackupContext } from './BackupProvider';
 
 export type BackupStatus =
@@ -20,7 +20,30 @@ export function useBackup() {
   const { service, io } = useBackupContext();
   const [status, setStatus] = useState<BackupStatus>({ kind: 'idle' });
   const [lastExportedAt, setLastExportedAt] = useState<string | null>(null);
+  const [autoBackups, setAutoBackups] = useState<AutoBackupEntry[]>([]);
   const running = useRef(false);
+
+  /** Liste bilgi amaçlıdır: okunamazsa eski liste kalır. */
+  const reloadAutoBackups = useCallback(
+    () =>
+      service
+        .listAutoBackups()
+        .then(setAutoBackups)
+        .catch(() => undefined),
+    [service],
+  );
+
+  // İlk yükleme: durum, asenkron sonuçla (promise zinciri) güncellenir.
+  useEffect(() => {
+    let alive = true;
+    service
+      .listAutoBackups()
+      .then((list) => alive && setAutoBackups(list))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [service]);
 
   useEffect(() => {
     let alive = true;
@@ -45,8 +68,10 @@ export function useBackup() {
       } finally {
         running.current = false;
       }
+      // Geri yükleme (ve dışa aktarma) sonrası otomatik yedek listesi güncel kalsın.
+      await reloadAutoBackups();
     },
-    [],
+    [reloadAutoBackups],
   );
 
   const exportNow = useCallback(
@@ -79,5 +104,36 @@ export function useBackup() {
     [run, service, io],
   );
 
-  return { status, busy: status.kind === 'busy', lastExportedAt, exportNow, pickAndImport };
+  /** Listeden seçilen otomatik yedeği geri yükler (onay ekranın işidir). */
+  const restoreAuto = useCallback(
+    (fileName: string, mode: ImportMode = 'merge') =>
+      run('import', async () => {
+        const outcome = await service.restoreAutoBackup(fileName, mode);
+        return outcome.ok
+          ? { kind: 'imported', result: outcome.result }
+          : { kind: 'error', message: outcome.error.message };
+      }),
+    [run, service],
+  );
+
+  /** Otomatik yedeği paylaşır. "Son yedek" zamanını etkilemez (otomatik yedekler sayılmaz). */
+  const shareAuto = useCallback(
+    (fileName: string) =>
+      run('export', async () => {
+        await io.shareBackup(fileName, await service.readAutoBackup(fileName));
+        return { kind: 'exported' };
+      }),
+    [run, service, io],
+  );
+
+  return {
+    status,
+    busy: status.kind === 'busy',
+    lastExportedAt,
+    autoBackups,
+    exportNow,
+    pickAndImport,
+    restoreAuto,
+    shareAuto,
+  };
 }

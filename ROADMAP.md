@@ -43,7 +43,7 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
   (ağırlık, not, baraj, yuvarlama, bütünleme kapsamı)
 
 ### Sona bırakıldı
-- [ ] 8. Otomatik yedek listesi: paylaş / geri yükle ekranı; aynı içerikli otomatik yedeği tekrar yazmama
+- [x] 8. Otomatik yedek listesi: paylaş / geri yükle ekranı; aynı içerikli otomatik yedeği tekrar yazmama
 
 ### Cihazda doğrulanacak (Expo Go, her grup sonrası)
 - [ ] Paylaşımın karşı tarafı: Drive/Gmail'e gönder, alıcıda dosya boş değil, oradan geri indirip yükle
@@ -64,7 +64,8 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
   Bütünleme girilince Final soluk + "(Yerine bütünleme geçerli)"; "Düzenle" ikincil buton, başlık "Ders detayı"; "Sınavlar ve notlar" / "Sınav / ödev ekle"
 - [ ] Satır içi kartlar (Faz 2 / Adım 6): yeni derste Vize %40 + Final %60 hazır gelir; not/ağırlık yazıp alandan çıkınca sonuç kartı güncellenir; kart değerleri klavyenin arkasında kalmaz (Android + iOS); `+ Sınav ekle` yeni kartın adına odaklanır; Final silerken bütünleme uyarısı; geçersiz not hata gösterir, kaydedilmez
 - [ ] Devamsızlık (Faz 3): ders formunda "Dönem hafta sayısı" (14) ve uygulama saati > 0 iken "Uygulama devamsızlık sınırı"; ders detayında özet kartı limit/kalan hakkı gösterir; Bugün/Dün ve GG.AA.YYYY girişi (gece 00:00–02:59'da bugün doğru); teori/uygulama saati 0 olan tür kapalı; kayıt silme onayı; alttaki form alanları klavyenin arkasında kalmaz; v2 veritabanıyla açılınca dersler 14 hafta alır, eski yedek (v2) yüklenir
-- [ ] Pomodoro (Faz 4): Başlat → arka plana at / ekranı kilitle → bitişte bildirim gelir (izin istemi çıkar, Android'de "Pomodoro" kanalı); geri açınca sayaç kaymamış; uygulamayı tamamen kapatıp bitişten sonra aç: oturum tamamlanmış, "bitti" uyarısı ve bugünün sayacı doğru; duraklat/devam (kalan süre korunur, yeni bildirim); iptal (bildirim gelmez, sayaç artmaz); bildirim iiznini reddet: sayaç yine çalışır; 25/5, 50/10, özel süre (kapatıp açınca hatırlanır); ders etiketi; gece yarısı civarı biten oturum o günün sayacına yazılır; Özel süre alanları klavyenin arkasında kalmaz; Pomodoro sekmesi yedekleme sürerken de açılır, yedek dosyasında `pomodoro.active` yok
+- [ ] Pomodoro (Faz 4): Başlat → arka plana at / ekranı kilitle → bitişte bildirim gelir (izin istemi çıkar, Android'de "Pomodoro" kanalı); geri açınca sayaç kaymamış; uygulamayı tamamen kapatıp bitişten sonra aç: oturum tamamlanmış, "bitti" uyarısı ve bugünün sayacı doğru; duraklat/devam (kalan süre korunur, yeni bildirim); iptal (bildirim gelmez, sayaç artmaz); bildirim iznini reddet: sayaç yine çalışır; 25/5, 50/10, özel süre (kapatıp açınca hatırlanır); ders etiketi; gece yarısı civarı biten oturum o günün sayacına yazılır; Özel süre alanları klavyenin arkasında kalmaz; Pomodoro sekmesi yedekleme sürerken de açılır, yedek dosyasında `pomodoro.active` yok
+- [ ] Otomatik yedek listesi (Madde 8): Ayarlar'da "Otomatik yedekler" en yeni önce, yerel tarih ve boyutla görünür; bir yedek içe aktarınca listeye yenisi eklenir, aynı içerikle tekrar içe aktarınca eklenmez; "Geri yükle" üzerine yazma uyarısı + üç seçenek gösterir, işlem sürerken sekme/geri kilitlidir; geri yüklemeden sonra liste güncellenir; "Paylaş" Drive/Gmail'e gider ve "Son yedek" zamanını değiştirmez; 5'ten fazla yedek birikmez
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı

@@ -243,3 +243,66 @@ describe('useBackup: son yedek bilgisi', () => {
     expect(service.markExported).not.toHaveBeenCalled();
   });
 });
+
+describe('useBackup: otomatik yedekler', () => {
+  const NAME = 'otomatik-yedek-2026-06-01T08-00-00-000Z.json';
+  const entries = [{ fileName: NAME, sizeBytes: 100 }];
+
+  it('açılışta listeyi yükler', async () => {
+    const { service, wrapper } = fakes();
+    service.listAutoBackups.mockResolvedValue(entries);
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await waitFor(() => expect(result.current.autoBackups).toEqual(entries));
+  });
+
+  it('liste okunamazsa boş kalır, hata göstermez', async () => {
+    const { service, wrapper } = fakes();
+    service.listAutoBackups.mockRejectedValue(new Error('okunamadı'));
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await waitFor(() => expect(service.listAutoBackups).toHaveBeenCalled());
+    expect(result.current.autoBackups).toEqual([]);
+    expect(result.current.status).toEqual({ kind: 'idle' });
+  });
+
+  it('restoreAuto seçilen dosyayı ve modu iletir; sonra liste yenilenir', async () => {
+    const { service, wrapper } = fakes();
+    service.listAutoBackups.mockResolvedValueOnce([]).mockResolvedValue(entries);
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await waitFor(() => expect(service.listAutoBackups).toHaveBeenCalledTimes(1));
+
+    await act(async () => { await result.current.restoreAuto(NAME, 'restore'); });
+    expect(service.restoreAutoBackup).toHaveBeenCalledWith(NAME, 'restore');
+    expect(result.current.status).toEqual({ kind: 'imported', result: okResult });
+    expect(result.current.autoBackups).toEqual(entries); // geri yükleme yeni otomatik yedek üretmiş olabilir
+  });
+
+  it('restoreAuto: bozuk dosya hata durumu verir', async () => {
+    const { service, wrapper } = fakes();
+    service.restoreAutoBackup.mockResolvedValue({ ok: false, error: { code: 'invalid-json', message: 'Bozuk yedek.' } });
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await act(async () => { await result.current.restoreAuto(NAME); });
+    expect(result.current.status).toEqual({ kind: 'error', message: 'Bozuk yedek.' });
+  });
+
+  it('shareAuto otomatik yedeği paylaşır ve "son yedek" zamanını değiştirmez', async () => {
+    const { service, io, wrapper } = fakes();
+    service.readAutoBackup.mockResolvedValue('{"a":1}');
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await act(async () => { await result.current.shareAuto(NAME); });
+    expect(io.shareBackup).toHaveBeenCalledWith(NAME, '{"a":1}');
+    expect(service.markExported).not.toHaveBeenCalled();
+    expect(result.current.status).toEqual({ kind: 'exported' });
+  });
+
+  it('işlem sürerken ikinci geri yükleme yok sayılır', async () => {
+    const { service, wrapper } = fakes();
+    const gate = deferred<{ ok: true; result: typeof okResult }>();
+    service.restoreAutoBackup.mockReturnValue(gate.promise);
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    let first!: Promise<void>;
+    await act(async () => { first = result.current.restoreAuto(NAME); });
+    await act(async () => { await result.current.restoreAuto(NAME); });
+    expect(service.restoreAutoBackup).toHaveBeenCalledTimes(1);
+    await act(async () => { gate.resolve({ ok: true, result: okResult }); await first; });
+  });
+});

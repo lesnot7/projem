@@ -7,12 +7,15 @@ export interface ButtonProps {
   onPress: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
+  /** Verilmezse başlık okunur; aynı başlıklı düğmeleri ayırt etmek için (ör. listedeki "Paylaş"). */
+  accessibilityLabel?: string;
 }
 
-export function Button({ title, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', disabled = false, accessibilityLabel }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

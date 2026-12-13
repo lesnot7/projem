@@ -12,6 +12,7 @@ import {
 import { lastBackupText } from '@/core/backup';
 import { Button } from '@/ui/Button';
 import { useBottomInset } from '@/ui/useBottomInset';
+import { AutoBackupList } from './AutoBackupList';
 import { BUSY_TEXT, EXPORTED_TEXT, importedText, statusAnnouncement } from './statusAnnouncement';
 import { importHint } from './summarizeImport';
 import { setBackupBusy } from './backupBusy';
@@ -51,7 +52,8 @@ function StatusMessage({ status }: { status: BackupStatus }) {
 
 /** Yedeği dışa aktarma / yedekten geri yükleme. İşlem sürerken butonlar kilitlidir. */
 export function BackupScreen() {
-  const { status, busy, lastExportedAt, exportNow, pickAndImport } = useBackup();
+  const { status, busy, lastExportedAt, autoBackups, exportNow, pickAndImport, restoreAuto, shareAuto } =
+    useBackup();
   const bottomInset = useBottomInset();
   useBlockLeavingWhile(busy); // işlem sürerken geri/çıkış engelli
 
@@ -103,6 +105,12 @@ export function BackupScreen() {
       <View style={styles.status}>
         <StatusMessage status={status} />
       </View>
+      <AutoBackupList
+        entries={autoBackups}
+        busy={busy}
+        onRestore={(fileName, mode) => void restoreAuto(fileName, mode)}
+        onShare={(fileName) => void shareAuto(fileName)}
+      />
     </ScrollView>
   );
 }

@@ -15,13 +15,13 @@ const result = {
   focusSessions: none, settings: { ...none, unchanged: 3 },
 };
 
-function setup(lastExportedAt: string | null = null) {
+function setup(lastExportedAt: string | null = null, autos: { fileName: string; sizeBytes: number }[] = []) {
   const service: jest.Mocked<BackupService> = {
     createExport: jest.fn().mockResolvedValue({ fileName: 'yedek.json', text: '{}' }),
     restoreFromText: jest.fn().mockResolvedValue({ ok: true, result }),
     getLastExportedAt: jest.fn().mockResolvedValue(lastExportedAt),
     markExported: jest.fn().mockResolvedValue(undefined),
-    listAutoBackups: jest.fn().mockResolvedValue([]),
+    listAutoBackups: jest.fn().mockResolvedValue(autos),
     readAutoBackup: jest.fn().mockResolvedValue('{"x":1}'),
     restoreAutoBackup: jest.fn().mockResolvedValue({ ok: true, result }),
   };
@@ -210,5 +210,38 @@ describe('BackupScreen', () => {
 
     await act(async () => finish());
     await waitFor(() => expect(unsubscribe).toHaveBeenCalled());
+  });
+});
+
+describe('BackupScreen: otomatik yedekler', () => {
+  const A = { fileName: 'otomatik-yedek-2026-06-01T08-00-00-000Z.json', sizeBytes: 12_700 };
+
+  it('liste boşken boş durum mesajı gösterir', async () => {
+    await setup().view;
+    expect(await screen.findByText(/Henüz otomatik yedek yok/)).toBeTruthy();
+  });
+
+  it('listeler, onay penceresinden sonra seçilen otomatik yedeği geri yükler ve sonucu gösterir', async () => {
+    const { service, alert, alertButtons, view } = setup(null, [A]);
+    await view;
+    await fireEvent.press(await screen.findByRole('button', { name: /otomatik yedeğini geri yükle/ }));
+    expect(alert.mock.calls[0][1]).toContain('Mevcut verilerin üzerine yazılabilir');
+    expect(service.restoreAutoBackup).not.toHaveBeenCalled(); // onaydan önce çağrılmaz
+
+    await act(async () => alertButtons().find((b) => b.text === 'Yedeğin haline döndür')?.onPress?.());
+    expect(service.restoreAutoBackup).toHaveBeenCalledWith(A.fileName, 'restore');
+    expect(await screen.findByText(/Geri yükleme tamamlandı/)).toBeTruthy();
+    expect(service.listAutoBackups.mock.calls.length).toBeGreaterThan(1); // liste yenilendi
+  });
+
+  it('onayda İptal hiçbir şey yapmaz; Paylaş otomatik yedeği paylaşır', async () => {
+    const { service, io, alertButtons, view } = setup(null, [A]);
+    await view;
+    await fireEvent.press(await screen.findByRole('button', { name: /otomatik yedeğini geri yükle/ }));
+    await act(async () => alertButtons().find((b) => b.style === 'cancel')?.onPress?.());
+    expect(service.restoreAutoBackup).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: /otomatik yedeğini paylaş/ }));
+    await waitFor(() => expect(io.shareBackup).toHaveBeenCalledWith(A.fileName, '{"x":1}'));
   });
 });
