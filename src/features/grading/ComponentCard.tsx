@@ -1,6 +1,7 @@
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { deleteCascadesToMakeup, hasWeightField } from '@/core/grading';
+import { RevealField } from '@/ui/RevealFieldContext';
 import { TextField } from '@/ui/TextField';
 import type { GradeComponent } from '@/types/entities';
 import { deleteMessage } from './deleteMessage';
@@ -29,22 +30,31 @@ export function ComponentCard({ component: c, all, replaced, autoFocus, onSaved,
       { text: 'Sil', style: 'destructive', onPress: () => onDelete(c.id) },
     ]);
 
+  // Odak/bırakma: klavye açılınca alan görünür kalsın (ders detayı ScrollView'ı sağlar).
+  const onBlurWith = (h: { onBlur: () => void }) => () => {
+    h.onBlur();
+    void commit();
+  };
+
   return (
     <View style={[styles.card, replaced ? styles.replaced : null]}>
       <View style={styles.header}>
-        <View style={styles.flex}>
-          <TextField
-            label="Ad"
-            placeholder="Vize, Final, Quiz..."
-            value={values.name}
-            onChangeText={(t) => setField('name', t)}
-            onBlur={() => void commit()}
-            error={errors.name}
-            autoFocus={autoFocus}
-            selectTextOnFocus={autoFocus}
-            autoCapitalize="words"
-          />
-        </View>
+        <RevealField style={styles.flex}>
+          {(h) => (
+            <TextField
+              label="Ad"
+              placeholder="Vize, Final, Quiz..."
+              value={values.name}
+              onChangeText={(t) => setField('name', t)}
+              onFocus={h.onFocus}
+              onBlur={onBlurWith(h)}
+              error={errors.name}
+              autoFocus={autoFocus}
+              selectTextOnFocus={autoFocus}
+              autoCapitalize="words"
+            />
+          )}
+        </RevealField>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${values.name || 'Sınav'} sil`}
@@ -58,29 +68,35 @@ export function ComponentCard({ component: c, all, replaced, autoFocus, onSaved,
       {c.kind === 'regular' ? null : <Text style={styles.kind}>{KIND_LABEL[c.kind]}</Text>}
       <View style={styles.row}>
         {hasWeightField(c.kind) ? (
-          <View style={styles.flex}>
-            <TextField
-              label="Ağırlık (%)"
-              value={values.weight}
-              onChangeText={(t) => setField('weight', t)}
-              onBlur={() => void commit()}
-              error={errors.weight}
-              keyboardType="decimal-pad"
-            />
-          </View>
+          <RevealField style={styles.flex}>
+            {(h) => (
+              <TextField
+                label="Ağırlık (%)"
+                value={values.weight}
+                onChangeText={(t) => setField('weight', t)}
+                onFocus={h.onFocus}
+                onBlur={onBlurWith(h)}
+                error={errors.weight}
+                keyboardType="decimal-pad"
+              />
+            )}
+          </RevealField>
         ) : (
           <Text style={[styles.flex, styles.hint]}>Final yerine geçer</Text>
         )}
-        <View style={styles.flex}>
-          <TextField
-            label="Not (0–100)"
-            value={values.score}
-            onChangeText={(t) => setField('score', t)}
-            onBlur={() => void commit()}
-            error={errors.score}
-            keyboardType="decimal-pad"
-          />
-        </View>
+        <RevealField style={styles.flex}>
+          {(h) => (
+            <TextField
+              label="Not (0–100)"
+              value={values.score}
+              onChangeText={(t) => setField('score', t)}
+              onFocus={h.onFocus}
+              onBlur={onBlurWith(h)}
+              error={errors.score}
+              keyboardType="decimal-pad"
+            />
+          )}
+        </RevealField>
       </View>
       {replaced ? <Text style={styles.hint}>(Yerine bütünleme geçerli)</Text> : null}
       {form.saveError ? <Text style={styles.error}>{form.saveError}</Text> : null}

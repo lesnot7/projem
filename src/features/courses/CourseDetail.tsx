@@ -12,7 +12,9 @@ import {
 
 import { formatNumber } from '@/core/numbers/formatNumber';
 import { Button } from '@/ui/Button';
+import { RevealProvider } from '@/ui/RevealFieldContext';
 import { useBottomInset } from '@/ui/useBottomInset';
+import { useRevealFocused } from '@/ui/useRevealFocused';
 import { useCourse } from './useCourse';
 
 /**
@@ -22,6 +24,7 @@ import { useCourse } from './useCourse';
 export function CourseDetail({ courseId, children }: { courseId: string; children?: ReactNode }) {
   const router = useRouter();
   const bottomInset = useBottomInset();
+  const { scrollRef, scrollViewProps, keyboardInset, focusField, blurField } = useRevealFocused();
   const { course, loading, error, refresh } = useCourse(courseId);
 
   // Düzenleme ekranından dönünce güncel bilgi gösterilsin.
@@ -50,18 +53,19 @@ export function CourseDetail({ courseId, children }: { courseId: string; childre
       behavior={Platform.OS === 'android' ? 'height' : undefined}
     >
       <ScrollView
+        ref={scrollRef}
+        {...scrollViewProps}
         keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[styles.content, { paddingBottom: 16 + bottomInset }]}
+        contentContainerStyle={[styles.content, { paddingBottom: 16 + bottomInset + keyboardInset }]}
       >
-      <Text style={styles.name}>{course.name}</Text>
-      {course.term ? <Text style={styles.meta}>{course.term}</Text> : null}
-      <Text style={styles.meta}>
-        Haftalık {formatNumber(course.weeklyHours)} saat · Devamsızlık %
-        {formatNumber(course.absenceLimitPercent)} · Geçme {formatNumber(course.passingGrade)}
-      </Text>
-      <Button title="Düzenle" variant="secondary" onPress={() => router.push(`/course/${course.id}/edit`)} />
-        {children}
+        <Text style={styles.name}>{course.name}</Text>
+        {course.term ? <Text style={styles.meta}>{course.term}</Text> : null}
+        <Text style={styles.meta}>
+          Haftalık {formatNumber(course.weeklyHours)} saat · Devamsızlık %
+          {formatNumber(course.absenceLimitPercent)} · Geçme {formatNumber(course.passingGrade)}
+        </Text>
+        <Button title="Düzenle" variant="secondary" onPress={() => router.push(`/course/${course.id}/edit`)} />
+        <RevealProvider value={{ focusField, blurField }}>{children}</RevealProvider>
       </ScrollView>
     </KeyboardAvoidingView>
   );
