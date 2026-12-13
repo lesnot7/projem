@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/ui/Button';
+import { useBottomInset } from '@/ui/useBottomInset';
 import { useResponsiveLayout } from '@/ui/useResponsiveLayout';
 import { CourseCard } from './CourseCard';
 import { useCourses } from './useCourses';
@@ -11,6 +12,7 @@ import { useCourses } from './useCourses';
 export function CourseList() {
   const router = useRouter();
   const { columns } = useResponsiveLayout();
+  const bottomInset = useBottomInset();
   const { courses, loading, error, refresh } = useCourses();
 
   // Formdan dönünce liste güncellensin.
@@ -55,7 +57,7 @@ export function CourseList() {
           </View>
         )}
       />
-      <View style={styles.footer}>{addButton}</View>
+      <View style={[styles.footer, { paddingBottom: 16 + bottomInset }]}>{addButton}</View>
     </View>
   );
 }

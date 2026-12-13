@@ -1,18 +1,38 @@
+import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { createBackupService, type BackupService } from '@/data/backup';
+import { createExpoBackupFileStore } from '@/data/backup/expoFileStore';
 import { getDb } from '@/data/db';
 import { createRepositories, type Repositories } from '@/data/repositories';
+import { nowIso } from '@/data/repositories/ids';
+import { BackupProvider } from '@/features/backup/BackupProvider';
+import { expoBackupIO } from '@/features/backup/expoBackupIO';
 import { RepositoryProvider } from '@/features/courses/RepositoryProvider';
 
+interface Services {
+  repositories: Repositories;
+  backup: BackupService;
+}
+
 export default function RootLayout() {
-  const [repositories, setRepositories] = useState<Repositories | null>(null);
+  const [services, setServices] = useState<Services | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getDb()
-      .then((db) => setRepositories(createRepositories(db)))
+      .then((db) =>
+        setServices({
+          repositories: createRepositories(db),
+          backup: createBackupService(db, {
+            now: nowIso,
+            appVersion: Constants.expoConfig?.version ?? '0.0.0',
+            store: createExpoBackupFileStore(),
+          }),
+        }),
+      )
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
@@ -23,7 +43,7 @@ export default function RootLayout() {
       </View>
     );
   }
-  if (!repositories) {
+  if (!services) {
     return (
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <ActivityIndicator />
@@ -31,12 +51,15 @@ export default function RootLayout() {
     );
   }
   return (
-    <RepositoryProvider repositories={repositories}>
-      <Stack>
-        <Stack.Screen name="index" options={{ title: 'Derslerim' }} />
-        <Stack.Screen name="course/new" options={{ title: 'Yeni ders' }} />
-        <Stack.Screen name="course/[id]" options={{ title: 'Dersi düzenle' }} />
-      </Stack>
+    <RepositoryProvider repositories={services.repositories}>
+      <BackupProvider service={services.backup} io={expoBackupIO}>
+        <Stack>
+          <Stack.Screen name="index" options={{ title: 'Derslerim' }} />
+          <Stack.Screen name="course/new" options={{ title: 'Yeni ders' }} />
+          <Stack.Screen name="course/[id]" options={{ title: 'Dersi düzenle' }} />
+          <Stack.Screen name="backup" options={{ title: 'Yedekleme' }} />
+        </Stack>
+      </BackupProvider>
     </RepositoryProvider>
   );
 }

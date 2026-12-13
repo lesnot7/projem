@@ -7,7 +7,7 @@ Aktif faz: **Faz 1**
 - [x] SQLite bağlantısı + migration altyapısı (`meta.schemaVersion`)
 - [x] Repository arayüzleri + SQLite implementasyonu (soft delete, UUID)
 - [x] Ders CRUD ekranları
-- [ ] JSON dışa aktarma / içe aktarma (`expo-file-system` + `expo-sharing`)
+- [x] JSON dışa aktarma / içe aktarma (`expo-file-system` + `expo-sharing`)
 
 **Kabul:** Ders ekle/düzenle/sil çalışır; dışa aktarılan yedek temiz kurulumda geri yüklenir.
 

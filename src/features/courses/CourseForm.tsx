@@ -1,9 +1,19 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { Button } from '@/ui/Button';
 import { TextField } from '@/ui/TextField';
+import { useBottomInset } from '@/ui/useBottomInset';
 import { useResponsiveLayout } from '@/ui/useResponsiveLayout';
 import { COURSE_FORM_FIELDS } from './courseFormFields';
 import { useCourseForm } from './useCourseForm';
@@ -13,6 +23,7 @@ import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
 export function CourseForm({ courseId }: { courseId?: string }) {
   const router = useRouter();
   const { columns } = useResponsiveLayout();
+  const bottomInset = useBottomInset();
   const form = useCourseForm(courseId);
   useUnsavedChangesGuard(form.isDirty);
 
@@ -48,34 +59,47 @@ export function CourseForm({ courseId }: { courseId?: string }) {
     );
   }
 
+  // Android: klavye açılınca içerik küçülür (alt alanlar kapanmaz). iOS: ScrollView, odaktaki
+  // alanı klavyenin üstüne kendisi kaydırır (başlık yüksekliği ofseti gerektirmez).
   return (
-    <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-      <View style={styles.grid}>
-        {COURSE_FORM_FIELDS.map((spec) => (
-          <View key={spec.field} style={columns === 2 && !spec.full ? styles.half : styles.full}>
-            <TextField
-              label={spec.label}
-              value={form.values[spec.field]}
-              onChangeText={(text) => form.setField(spec.field, text)}
-              error={form.errors[spec.field]}
-              keyboardType={spec.numeric ? 'decimal-pad' : 'default'}
-              autoCapitalize={spec.numeric ? 'none' : 'words'}
-            />
-          </View>
-        ))}
-      </View>
-      {form.saveError ? <Text style={styles.error}>{form.saveError}</Text> : null}
-      <View style={styles.actions}>
-        <Button title="Kaydet" disabled={form.saving} onPress={() => void form.save()} />
-        {form.isEdit ? (
-          <Button title="Sil" variant="danger" disabled={form.saving} onPress={confirmDelete} />
-        ) : null}
-      </View>
-    </ScrollView>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      enabled={Platform.OS === 'android'}
+      behavior={Platform.OS === 'android' ? 'height' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: 16 + bottomInset }]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        <View style={styles.grid}>
+          {COURSE_FORM_FIELDS.map((spec) => (
+            <View key={spec.field} style={columns === 2 && !spec.full ? styles.half : styles.full}>
+              <TextField
+                label={spec.label}
+                value={form.values[spec.field]}
+                onChangeText={(text) => form.setField(spec.field, text)}
+                error={form.errors[spec.field]}
+                keyboardType={spec.numeric ? 'decimal-pad' : 'default'}
+                autoCapitalize={spec.numeric ? 'none' : 'words'}
+              />
+            </View>
+          ))}
+        </View>
+        {form.saveError ? <Text style={styles.error}>{form.saveError}</Text> : null}
+        <View style={styles.actions}>
+          <Button title="Kaydet" disabled={form.saving} onPress={() => void form.save()} />
+          {form.isEdit ? (
+            <Button title="Sil" variant="danger" disabled={form.saving} onPress={confirmDelete} />
+          ) : null}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
   message: { fontSize: 16, color: '#374151' },
   scroll: { padding: 16, width: '100%', maxWidth: 900, alignSelf: 'center' },
