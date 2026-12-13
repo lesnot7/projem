@@ -8,6 +8,8 @@ import { BACKUP_TABLES } from './tables';
 export interface ExportDeps {
   now: Clock;
   appVersion: string;
+  /** Yerel saat dilimi ofseti (dk, UTC'den ileri +); yalnızca paylaşım dosya adı için. Varsayılan 0. */
+  utcOffsetMinutes?: () => number;
 }
 
 /** Tüm tabloların tam satırları; silinmiş (soft-delete) kayıtlar dahil. Tek anlık görüntü. */

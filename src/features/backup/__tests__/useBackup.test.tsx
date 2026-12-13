@@ -8,7 +8,7 @@ import { BackupProvider, useBackupContext } from '../BackupProvider';
 import type { BackupIO } from '../backupIO';
 import { useBackup } from '../useBackup';
 
-const emptyResult = { added: 0, updated: 0, skipped: 0 };
+const emptyResult = { added: 0, updated: 0, unchanged: 0, keptLocal: 0, hidden: 0 };
 const okResult = {
   courses: { ...emptyResult, added: 2 }, gradeComponents: emptyResult, absences: emptyResult,
   focusSessions: emptyResult, settings: emptyResult,
@@ -18,6 +18,8 @@ function fakes() {
   const service: jest.Mocked<BackupService> = {
     createExport: jest.fn().mockResolvedValue({ fileName: 'yedek.json', text: '{"x":1}' }),
     restoreFromText: jest.fn().mockResolvedValue({ ok: true, result: okResult }),
+    getLastExportedAt: jest.fn().mockResolvedValue(null),
+    markExported: jest.fn().mockResolvedValue(undefined),
   };
   const io: jest.Mocked<BackupIO> = {
     shareBackup: jest.fn().mockResolvedValue(undefined),
@@ -73,8 +75,16 @@ describe('useBackup: geri yükleme', () => {
     const { result } = await renderHook(() => useBackup(), { wrapper });
     await act(async () => { await result.current.pickAndImport(); });
 
-    expect(service.restoreFromText).toHaveBeenCalledWith('{"x":1}');
+    expect(service.restoreFromText).toHaveBeenCalledWith('{"x":1}', 'merge');
     expect(result.current.status).toEqual({ kind: 'imported', result: okResult });
+  });
+
+  it('restore modunu servise iletir', async () => {
+    const { service, wrapper } = fakes();
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await act(async () => { await result.current.pickAndImport('restore'); });
+
+    expect(service.restoreFromText).toHaveBeenCalledWith('{"x":1}', 'restore');
   });
 
   it('kullanıcı seçimden vazgeçerse hiçbir şey yazılmaz, idle olur', async () => {
@@ -184,5 +194,49 @@ describe('useBackupContext', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
     await expect(renderHook(() => useBackupContext())).rejects.toThrow(/BackupProvider/);
     spy.mockRestore();
+  });
+});
+
+describe('useBackup: son yedek bilgisi', () => {
+  it('açılışta kayıtlı zamanı yükler', async () => {
+    const { service, wrapper } = fakes();
+    service.getLastExportedAt.mockResolvedValue('2026-06-01T10:00:00.000Z');
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await waitFor(() => expect(result.current.lastExportedAt).toBe('2026-06-01T10:00:00.000Z'));
+  });
+
+  it('paylaşım penceresi kapanınca yazar ve günceller', async () => {
+    const { service, wrapper } = fakes();
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    expect(result.current.lastExportedAt).toBeNull();
+    service.getLastExportedAt.mockResolvedValue('2026-06-02T09:00:00.000Z');
+
+    await act(async () => { await result.current.exportNow(); });
+    expect(service.markExported).toHaveBeenCalledTimes(1);
+    expect(result.current.lastExportedAt).toBe('2026-06-02T09:00:00.000Z');
+  });
+
+  it('paylaşım hata verirse yazılmaz', async () => {
+    const { service, io, wrapper } = fakes();
+    io.shareBackup.mockRejectedValueOnce(new Error('paylaşım yok'));
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await act(async () => { await result.current.exportNow(); });
+    expect(service.markExported).not.toHaveBeenCalled();
+    expect(result.current.lastExportedAt).toBeNull();
+  });
+
+  it('yazma hatası dışa aktarmayı başarısız saymaz', async () => {
+    const { service, wrapper } = fakes();
+    service.markExported.mockRejectedValue(new Error('disk'));
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await act(async () => { await result.current.exportNow(); });
+    expect(result.current.status).toEqual({ kind: 'exported' });
+  });
+
+  it('içe aktarma son yedek zamanını yazmaz (otomatik yedekler sayılmaz)', async () => {
+    const { service, wrapper } = fakes();
+    const { result } = await renderHook(() => useBackup(), { wrapper });
+    await act(async () => { await result.current.pickAndImport(); });
+    expect(service.markExported).not.toHaveBeenCalled();
   });
 });

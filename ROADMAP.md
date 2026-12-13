@@ -24,14 +24,14 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
   `KeyboardAvoidingView` çift düzeltme yapıyorsa kaldırılır (hazır klavye paketleri Expo Go'da çalışmaz, saf RN)
 
 ### Grup B — Yedekleme anlamı ve sağlamlık
-- [ ] 3. Özet ayrımı: `skipped` → `unchanged` (zaten aynı) / `keptLocal` (yerelde daha yeni); özet cümlesi + `keptLocal` varsa ipucu
-- [ ] 4. "Yedeğin haline döndür" modu: yedekteki kayıtlar zaman damgasına bakmadan kazanır, yedekte olmayan yerel
+- [x] 3. Özet ayrımı: `skipped` → `unchanged` (zaten aynı) / `keptLocal` (yerelde daha yeni); özet cümlesi + `keptLocal` varsa ipucu
+- [x] 4. "Yedeğin haline döndür" modu: yedekteki kayıtlar zaman damgasına bakmadan kazanır, yedekte olmayan yerel
   kayıtlar soft-delete (fiziksel DELETE yok, kaskad korunur); onayda üç seçenek (İptal / Birleştir / Yedeğin haline döndür);
   otomatik yedek her modda alınır; testler: silmeyi geri alma, yerel kayıtları gizleme, idempotent, hatada rollback
-- [ ] 5. Paylaşım dayanıklılığı: geçici dosyayı hemen silmeyip sonraki dışa aktarmada temizle (Android alıcı sonradan okuyabilir),
+- [x] 5. Paylaşım dayanıklılığı: geçici dosyayı hemen silmeyip sonraki dışa aktarmada temizle (Android alıcı sonradan okuyabilir),
   mesaj "Yedek paylaşıma hazırlandı", dosya adında yerel tarih + saat
-- [ ] 6. İçe aktarma girdi koruması: okumadan önce `File.size` kontrolü, işlem sürerken geri tuşunu engelle, durum mesajları için erişilebilirlik duyurusu
-- [ ] 7. Son yedek bilgisi: `lastExportedAt` ayarı + yedek ekranında "Son yedek: 3 gün önce"
+- [x] 6. İçe aktarma girdi koruması: okumadan önce `File.size` kontrolü, işlem sürerken geri tuşunu engelle, durum mesajları için erişilebilirlik duyurusu
+- [x] 7. Son yedek bilgisi: `lastExportedAt` (`meta` tablosunda, cihaza özgü; yedeğe girmez, restore etkilemez) + yedek ekranında "Son yedek: 3 gün önce"
 
 ### Grup C — Faz 2 öncesi
 - [ ] 9. Altın dosya testi: repoda şimdiki sürümden gerçek yedek dosyası, her sürümde ayrıştırılır;
@@ -50,6 +50,8 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 - [ ] Seçici kaynakları: İndirilenler, Drive, Gmail eki (Android `content://` okuması)
 - [ ] Hata dosyaları: bozuk JSON, fotoğraf, `schemaVersion: 2`, aralık dışı not, seçici iptali; veri değişmemeli
 - [ ] Dayanıklılık: çift dokunuş, paylaşım açıkken arka plana alma, döndürme
+- [ ] Yedeğin haline döndür: silinen ders geri gelir, yedekte olmayan ders gizlenir; Android Alert üç düğmesi doğru sırada
+- [ ] Girdi koruması: çok büyük dosya (video) seçilince okunmadan hata verir; işlem sürerken geri tuşu/başlık oku/jest çıkışı engeller; TalkBack durum mesajlarını tek kez okur (hata mesajında çift okuma var mı)
 - [ ] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı

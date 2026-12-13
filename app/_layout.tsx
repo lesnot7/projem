@@ -29,6 +29,7 @@ export default function RootLayout() {
           backup: createBackupService(db, {
             now: nowIso,
             appVersion: Constants.expoConfig?.version ?? '0.0.0',
+            utcOffsetMinutes: () => -new Date().getTimezoneOffset(),
             store: createExpoBackupFileStore(),
           }),
         }),

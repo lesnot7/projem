@@ -1,21 +1,26 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { AccessibilityInfo, Alert, type AlertButton } from 'react-native';
 
 import type { BackupService } from '@/data/backup';
 import { BackupProvider } from '../BackupProvider';
 import { BackupScreen } from '../BackupScreen';
 import type { BackupIO } from '../backupIO';
 
-const none = { added: 0, updated: 0, skipped: 0 };
+jest.mock('expo-router', () => jest.requireActual('../../courses/testUtils/mockExpoRouter').createExpoRouterMock());
+const { __navigation: navigation } = jest.requireMock('expo-router');
+
+const none = { added: 0, updated: 0, unchanged: 0, keptLocal: 0, hidden: 0 };
 const result = {
   courses: { ...none, added: 2 }, gradeComponents: { ...none, updated: 1 }, absences: none,
-  focusSessions: none, settings: { ...none, skipped: 3 },
+  focusSessions: none, settings: { ...none, unchanged: 3 },
 };
 
-function setup() {
+function setup(lastExportedAt: string | null = null) {
   const service: jest.Mocked<BackupService> = {
     createExport: jest.fn().mockResolvedValue({ fileName: 'yedek.json', text: '{}' }),
     restoreFromText: jest.fn().mockResolvedValue({ ok: true, result }),
+    getLastExportedAt: jest.fn().mockResolvedValue(lastExportedAt),
+    markExported: jest.fn().mockResolvedValue(undefined),
   };
   const io: jest.Mocked<BackupIO> = {
     shareBackup: jest.fn().mockResolvedValue(undefined),
@@ -43,12 +48,22 @@ describe('BackupScreen', () => {
     expect(button('Yedekten geri yükle')).toBeTruthy();
   });
 
+  it('hiç yedek alınmadıysa bunu söyler', async () => {
+    await setup().view;
+    expect(await screen.findByText('Henüz yedek alınmadı.')).toBeTruthy();
+  });
+
+  it('kayıtlı zaman varsa göreli metin gösterir', async () => {
+    await setup(new Date(Date.now() - 3 * 86_400_000).toISOString()).view;
+    expect(await screen.findByText('Son yedek: 3 gün önce')).toBeTruthy();
+  });
+
   it('dışa aktarma: yedeği paylaşır ve başarı mesajı gösterir', async () => {
     const { io, button, view } = setup();
     await view;
     await fireEvent.press(button('Yedeği dışa aktar'));
 
-    expect(await screen.findByText('Yedek dışa aktarıldı.')).toBeTruthy();
+    expect(await screen.findByText('Yedek paylaşıma hazırlandı.')).toBeTruthy();
     expect(io.shareBackup).toHaveBeenCalledWith('yedek.json', '{}');
   });
 
@@ -59,7 +74,7 @@ describe('BackupScreen', () => {
 
     expect(alert).toHaveBeenCalledWith(
       'Yedekten geri yükle',
-      expect.stringMatching(/birleştirilir.*hiçbir kayıt silinmez.*otomatik yedeği alınır/s),
+      expect.stringMatching(/birleştirilir.*hiçbir kayıt silinmez.*gizlenir.*otomatik yedeği alınır/s),
       expect.any(Array),
     );
     expect(io.pickBackupText).not.toHaveBeenCalled(); // onay gelmeden dosya seçici açılmaz
@@ -72,13 +87,49 @@ describe('BackupScreen', () => {
     const { io, service, alertButtons, button, view } = setup();
     await view;
     await fireEvent.press(button('Yedekten geri yükle'));
-    await act(async () => { alertButtons().find((b) => b.text === 'Dosya seç')?.onPress?.(); });
+    await act(async () => { alertButtons().find((b) => b.text === 'Birleştir')?.onPress?.(); });
 
     expect(
-      await screen.findByText('Geri yükleme tamamlandı: 2 eklendi, 1 güncellendi, 3 değişmedi.'),
+      await screen.findByText('Geri yükleme tamamlandı: 2 eklendi, 1 güncellendi, 3 zaten aynı.'),
     ).toBeTruthy();
+    expect(screen.queryByText(/yedekle ezilmedi/)).toBeNull();
     expect(io.pickBackupText).toHaveBeenCalledTimes(1);
-    expect(service.restoreFromText).toHaveBeenCalledWith('{}');
+    expect(service.restoreFromText).toHaveBeenCalledWith('{}', 'merge');
+  });
+
+  it('yerel kayıt korunduysa özetle birlikte olgusal ipucu gösterir', async () => {
+    const { service, alertButtons, button, view } = setup();
+    service.restoreFromText.mockResolvedValue({
+      ok: true, result: { ...result, settings: { ...none, keptLocal: 4 } },
+    });
+    await view;
+    await fireEvent.press(button('Yedekten geri yükle'));
+    await act(async () => { alertButtons().find((b) => b.text === 'Birleştir')?.onPress?.(); });
+
+    expect(await screen.findByText(/4 yerelde daha yeni olduğu için korundu\./)).toBeTruthy();
+    expect(screen.getByText(/Yerelde daha yeni olan 4 kayıt yedekle ezilmedi/)).toBeTruthy();
+  });
+
+  it('üç seçenek sunar: İptal, Birleştir, Yedeğin haline döndür (yıkıcı stil)', async () => {
+    const { alertButtons, button, view } = setup();
+    await view;
+    await fireEvent.press(button('Yedekten geri yükle'));
+    const buttons = alertButtons();
+    expect(buttons.map((b) => b.text)).toEqual(['İptal', 'Birleştir', 'Yedeğin haline döndür']);
+    expect(buttons[2].style).toBe('destructive');
+  });
+
+  it('Yedeğin haline döndür: restore modunda geri yükler ve gizlenenleri özette gösterir', async () => {
+    const { service, alertButtons, button, view } = setup();
+    service.restoreFromText.mockResolvedValue({
+      ok: true, result: { ...result, courses: { ...none, hidden: 2 } },
+    });
+    await view;
+    await fireEvent.press(button('Yedekten geri yükle'));
+    await act(async () => { alertButtons().find((b) => b.text === 'Yedeğin haline döndür')?.onPress?.(); });
+
+    expect(await screen.findByText(/2 yedekte olmadığı için gizlendi\./)).toBeTruthy();
+    expect(service.restoreFromText).toHaveBeenCalledWith('{}', 'restore');
   });
 
   it('dosya seçimi iptal edilirse mesaj göstermez', async () => {
@@ -86,7 +137,7 @@ describe('BackupScreen', () => {
     io.pickBackupText.mockResolvedValue(null);
     await view;
     await fireEvent.press(button('Yedekten geri yükle'));
-    await act(async () => { alertButtons().find((b) => b.text === 'Dosya seç')?.onPress?.(); });
+    await act(async () => { alertButtons().find((b) => b.text === 'Birleştir')?.onPress?.(); });
 
     expect(screen.queryByText(/Geri yükleme tamamlandı/)).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
@@ -99,7 +150,7 @@ describe('BackupScreen', () => {
     });
     await view;
     await fireEvent.press(button('Yedekten geri yükle'));
-    await act(async () => { alertButtons().find((b) => b.text === 'Dosya seç')?.onPress?.(); });
+    await act(async () => { alertButtons().find((b) => b.text === 'Birleştir')?.onPress?.(); });
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/daha yeni bir sürümünden/);
   });
@@ -117,6 +168,44 @@ describe('BackupScreen', () => {
 
     await act(async () => finish());
     await waitFor(() => expect(button('Yedeği dışa aktar', false)).toBeTruthy());
-    expect(screen.getByText('Yedek dışa aktarıldı.')).toBeTruthy();
+    expect(screen.getByText('Yedek paylaşıma hazırlandı.')).toBeTruthy();
+  });
+
+  it('durum değişimlerini ekran okuyucuya duyurur (ilerleme → sonuç, hata)', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    announce.mockClear(); // RN jest kurulumu çağrıları testler arasında biriktirir
+    const { io, service, button, alertButtons, view } = setup();
+    await view;
+    expect(announce).not.toHaveBeenCalled(); // idle: sessiz
+
+    await fireEvent.press(button('Yedeği dışa aktar'));
+    await screen.findByText('Yedek paylaşıma hazırlandı.');
+    expect(announce).toHaveBeenCalledWith('Yedek hazırlanıyor…');
+    expect(announce).toHaveBeenLastCalledWith('Yedek paylaşıma hazırlandı.');
+
+    io.pickBackupText.mockRejectedValue(new Error('Yedek dosyası çok büyük; geçerli bir yedek olmayabilir.'));
+    await fireEvent.press(button('Yedekten geri yükle'));
+    await act(async () => { alertButtons().find((b) => b.text === 'Birleştir')?.onPress?.(); });
+    await screen.findByRole('alert');
+    expect(announce).toHaveBeenLastCalledWith('Yedek dosyası çok büyük; geçerli bir yedek olmayabilir.');
+    expect(service.restoreFromText).not.toHaveBeenCalled();
+  });
+
+  it('işlem sürerken çıkış engeli kayıtlıdır, bitince kaldırılır', async () => {
+    const unsubscribe = jest.fn();
+    navigation.addListener.mockClear();
+    navigation.addListener.mockReturnValue(unsubscribe);
+    const { io, button, view } = setup();
+    let finish!: () => void;
+    io.shareBackup.mockReturnValue(new Promise<void>((r) => (finish = r)));
+    await view;
+    expect(navigation.addListener).not.toHaveBeenCalled();
+
+    await fireEvent.press(button('Yedeği dışa aktar'));
+    await screen.findByText('Yedek hazırlanıyor…');
+    expect(navigation.addListener).toHaveBeenCalledWith('beforeRemove', expect.any(Function));
+
+    await act(async () => finish());
+    await waitFor(() => expect(unsubscribe).toHaveBeenCalled());
   });
 });

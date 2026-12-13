@@ -9,13 +9,20 @@ import {
   autoBackupFileName,
   type BackupFileStore,
 } from './fileStore';
-import { hideChildrenOfDeletedCourses, mergeRows, type TableCounts } from './rowWriter';
+import { hideRowsMissingFromBackup } from './hideMissingRows';
+import {
+  hideChildrenOfDeletedCourses,
+  mergeRows,
+  type ImportMode,
+  type TableCounts,
+} from './rowWriter';
 import { BACKUP_TABLES } from './tables';
 
 export interface ImportDeps extends ExportDeps {
   store: BackupFileStore;
 }
 
+export type { ImportMode };
 export type ImportResult = Record<keyof BackupData, TableCounts>;
 
 const isEmpty = (data: BackupData) => BACKUP_TABLES.every(({ key }) => data[key].length === 0);
@@ -25,13 +32,15 @@ const isEmpty = (data: BackupData) => BACKUP_TABLES.every(({ key }) => data[key]
  *
  * Her şey tek transaction'dadır: önce mevcut verinin otomatik yedeği dosyaya yazılır
  * (veri boşsa atlanır; yazılamazsa içe aktarma başlamaz), sonra satırlar birleştirilir.
- * Herhangi bir hatada veritabanı olduğu gibi kalır. Başarıdan sonra eski otomatik
+ * Herhangi bir hatada veritabanı olduğu gibi kalır. `restore` modunda yedekteki satırlar kazanır, yedekte olmayan yerel satırlar
+ * gizlenir (soft-delete). Başarıdan sonra eski otomatik
  * yedekler budanır (hata verirse yok sayılır).
  */
 export async function importBackup(
   db: SqlExecutor,
   backup: BackupFile,
   deps: ImportDeps,
+  mode: ImportMode = 'merge',
 ): Promise<ImportResult> {
   if (backup.schemaVersion !== LATEST_SCHEMA_VERSION) {
     throw new Error(
@@ -51,7 +60,11 @@ export async function importBackup(
 
     const counts = {} as ImportResult;
     for (const def of BACKUP_TABLES) {
-      counts[def.key] = await mergeRows(tx, def, backup.data[def.key]);
+      const touched = new Set<string>();
+      counts[def.key] = await mergeRows(tx, def, backup.data[def.key], { mode, touched });
+      if (mode === 'restore') {
+        counts[def.key].hidden = await hideRowsMissingFromBackup(tx, def, touched, deps.now());
+      }
     }
     await hideChildrenOfDeletedCourses(tx, deps.now());
     return counts;

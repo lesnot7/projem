@@ -10,9 +10,16 @@ describe('createBackupService', () => {
     const { db } = await seededDb();
     const { fileName, text } = await createBackupService(db, importDeps()).createExport();
 
-    expect(fileName).toBe('ogrenci-yedek-2026-06-01.json');
+    expect(fileName).toBe('ogrenci-yedek-2026-06-01_00-00-00.json');
     const parsed = parseBackup(text, { supportedVersion: LATEST_SCHEMA_VERSION });
     expect(parsed.ok && parsed.backup.data.courses).toHaveLength(2);
+  });
+
+  it('createExport: utcOffsetMinutes verilirse dosya adı yerel saati yansıtır', async () => {
+    const { db } = await seededDb();
+    const deps = { ...importDeps(), utcOffsetMinutes: () => 180 };
+    const { fileName } = await createBackupService(db, deps).createExport();
+    expect(fileName).toBe('ogrenci-yedek-2026-06-01_03-00-00.json');
   });
 
   it('restoreFromText: dışa aktarılan metni temiz kuruluma geri yükler', async () => {

@@ -1,5 +1,8 @@
+export { MAX_BACKUP_BYTES, backupSizeError } from './backupSize';
 export { buildBackup, serializeBackup, type BackupMeta } from './buildBackup';
 export { BACKUP_MIGRATIONS, migrateBackup, type MigrateResult } from './migrate';
+export { exportFileName } from './exportFileName';
+export { lastBackupText } from './lastBackupText';
 export { parseBackup } from './parseBackup';
 export {
   MAX_BACKUP_CHARS,
