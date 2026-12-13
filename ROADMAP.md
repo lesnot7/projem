@@ -1,6 +1,6 @@
 # Yol Haritası
 
-Aktif faz: **Faz 4** (kod tamam; Faz 3 ve Faz 4 cihaz doğrulaması bekliyor)
+Aktif faz: **V1 kodu tamam** — kalan: Faz 3, Faz 4 ve Madde 8 için toplu cihaz doğrulaması (aşağıdaki "Cihazda doğrulanacak" listesi)
 
 ## Faz 1 — Veri Katmanı + Ders Yönetimi + JSON Yedekleme
 - [x] Expo + TS + Expo Router iskeleti, Jest kurulumu
