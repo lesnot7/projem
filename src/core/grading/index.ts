@@ -15,3 +15,7 @@ export type {
 } from './types';
 export { validateComponents } from './validateComponents';
 export type { ComponentError, ComponentErrorCode, ValidationResult } from './validateComponents';
+export { availableKinds, deleteCascadesToMakeup, parseScoreInput } from './componentRules';
+export type { ScoreInput } from './componentRules';
+export { averageText, statusLabel, targetLines } from './resultText';
+export { warningMessage } from './warningMessages';
