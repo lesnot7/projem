@@ -1,5 +1,5 @@
 import { BackupScreen } from '@/features/backup/BackupScreen';
 
-export default function BackupRoute() {
+export default function SettingsScreen() {
   return <BackupScreen />;
 }

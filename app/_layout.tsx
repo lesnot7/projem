@@ -55,10 +55,10 @@ export default function RootLayout() {
     <RepositoryProvider repositories={services.repositories}>
       <BackupProvider service={services.backup} io={expoBackupIO}>
         <Stack>
-          <Stack.Screen name="index" options={{ title: 'Derslerim' }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="course/new" options={{ title: 'Yeni ders' }} />
-          <Stack.Screen name="course/[id]" options={{ title: 'Dersi düzenle' }} />
-          <Stack.Screen name="backup" options={{ title: 'Yedekleme' }} />
+          <Stack.Screen name="course/[id]/index" options={{ title: 'Ders' }} />
+          <Stack.Screen name="course/[id]/edit" options={{ title: 'Dersi düzenle' }} />
         </Stack>
       </BackupProvider>
     </RepositoryProvider>

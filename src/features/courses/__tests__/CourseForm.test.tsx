@@ -85,7 +85,7 @@ describe('CourseForm: düzenleme ve silme', () => {
     expect(await screen.findByText('Ders bulunamadı.')).toBeTruthy();
   });
 
-  it('Sil: onay metni kaskadı belirtir; onaylayınca soft-delete eder ve geri döner', async () => {
+  it('Sil: onay metni kaskadı belirtir; onaylayınca soft-delete eder ve listeye döner', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const { repos, wrapper } = await setupHarness();
     const course = await repos.courses.create(newCourse);
@@ -101,7 +101,8 @@ describe('CourseForm: düzenleme ve silme', () => {
     expect(await repos.courses.getById(course.id)).not.toBeNull(); // henüz onaylanmadı
 
     lastAlertButtons().find((b) => b.text === 'Sil')?.onPress?.();
-    await waitFor(() => expect(router.back).toHaveBeenCalled());
+    await waitFor(() => expect(router.dismissTo).toHaveBeenCalledWith('/'));
+    expect(router.back).not.toHaveBeenCalled(); // silinen dersin detayına dönülmez
     expect(await repos.courses.getById(course.id)).toBeNull();
     alert.mockRestore();
   });

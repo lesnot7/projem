@@ -1,0 +1,55 @@
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { formatNumber } from '@/core/numbers/formatNumber';
+import { Button } from '@/ui/Button';
+import { useBottomInset } from '@/ui/useBottomInset';
+import { useCourse } from './useCourse';
+
+/** Ders detayı. Not bileşenleri ve sonuç özeti Faz 2 / Adım 5'te eklenir. */
+export function CourseDetail({ courseId }: { courseId: string }) {
+  const router = useRouter();
+  const bottomInset = useBottomInset();
+  const { course, loading, error, refresh } = useCourse(courseId);
+
+  // Düzenleme ekranından dönünce güncel bilgi gösterilsin.
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh]),
+  );
+
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  if (loading) return <ActivityIndicator style={styles.center} />;
+  if (error || !course) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.message}>{error ?? 'Ders bulunamadı.'}</Text>
+        <Button title="Geri dön" variant="secondary" onPress={goBack} />
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 16 + bottomInset }]}>
+      <Stack.Screen options={{ title: course.name }} />
+      <Text style={styles.name}>{course.name}</Text>
+      {course.term ? <Text style={styles.meta}>{course.term}</Text> : null}
+      <Text style={styles.meta}>
+        Haftalık {formatNumber(course.weeklyHours)} saat · Devamsızlık %
+        {formatNumber(course.absenceLimitPercent)} · Geçme {formatNumber(course.passingGrade)}
+      </Text>
+      <Button title="Düzenle" onPress={() => router.push(`/course/${course.id}/edit`)} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  message: { fontSize: 16, color: '#374151' },
+  content: { padding: 16, gap: 12 },
+  name: { fontSize: 22, fontWeight: '700', color: '#111827' },
+  meta: { fontSize: 14, color: '#6b7280' },
+});

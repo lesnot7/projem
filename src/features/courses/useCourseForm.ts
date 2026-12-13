@@ -16,6 +16,7 @@ import { useRepositories } from '@/features/shared/RepositoryProvider';
  * Ders formu. `courseId` verilirse düzenleme, verilmezse yeni kayıt modudur.
  * `done`, kaydetme/silme tamamlandığında true olur; ekran bunu görünce geri döner
  * (bu anda `isDirty` zaten false'tur, "değişiklikler kaybolacak" uyarısı çıkmaz).
+ * `deleted`, çıkışın silme nedeniyle olduğunu belirtir (ekran detaya değil listeye döner).
  */
 export function useCourseForm(courseId?: string) {
   const { courses } = useRepositories();
@@ -29,6 +30,7 @@ export function useCourseForm(courseId?: string) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [deleted, setDeleted] = useState(false); // silindiyse geri dönülecek detay ekranı artık yok
   const busy = useRef(false); // state'ten hızlı: çift dokunuşu eşzamanlı engeller
 
   useEffect(() => {
@@ -64,13 +66,14 @@ export function useCourseForm(courseId?: string) {
   }, []);
 
   /** Çalışırken ikinci çağrı false döner ve hiçbir şey yapmaz. */
-  const run = useCallback(async (action: () => Promise<void>): Promise<boolean> => {
+  const run = useCallback(async (action: () => Promise<void>, isDelete = false): Promise<boolean> => {
     if (busy.current) return false;
     busy.current = true;
     setSaving(true);
     setSaveError(null);
     try {
       await action();
+      if (isDelete) setDeleted(true);
       setDone(true);
       return true;
     } catch (e) {
@@ -98,7 +101,7 @@ export function useCourseForm(courseId?: string) {
 
   const remove = useCallback(async (): Promise<boolean> => {
     if (courseId === undefined) return false;
-    return run(() => courses.softDelete(courseId));
+    return run(() => courses.softDelete(courseId), true);
   }, [courseId, courses, run]);
 
   return {
@@ -111,6 +114,7 @@ export function useCourseForm(courseId?: string) {
     saving,
     saveError,
     done,
+    deleted,
     isDirty: !done && !isSameForm(values, initial),
     save,
     remove,

@@ -1,6 +1,6 @@
 # Yol Haritası
 
-Aktif faz: **Faz 1**
+Aktif faz: **Faz 2**
 
 ## Faz 1 — Veri Katmanı + Ders Yönetimi + JSON Yedekleme
 - [x] Expo + TS + Expo Router iskeleti, Jest kurulumu
@@ -56,6 +56,8 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 - [ ] Girdi koruması: çok büyük dosya (video) seçilince okunmadan hata verir; işlem sürerken geri tuşu/başlık oku/jest çıkışı engeller; TalkBack durum mesajlarını tek kez okur (hata mesajında çift okuma var mı)
 - [ ] Veritabanı yükseltme: v1 veritabanıyla (dolu veri) açılınca veri kaybı yok, `Final` adlı bileşenler `final`, diğerleri `regular` (ilk gerçek `ALTER TABLE`; Expo Go'da eski sürümden güncelle)
 - [ ] Sayı gösterimi ve tablet: ders kartında ve formda ondalık virgül (`4,5`); tablette 3 dersle son kart yarım genişlikte kalır
+- [ ] Gezinti (Faz 2 / Adım 4): sekmeler Dersler | Pomodoro | Ayarlar; Ayarlar'da yedekleme çalışır, işlem sürerken sekme değişmez;
+  kart → ders detayı → Düzenle; ders silinince listeye dönülür (geri tuşu silinmiş detayı göstermez); Android geri tuşu
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
@@ -65,7 +67,7 @@ Kurallar: `ARCHITECTURE.md` → "Not Hesabı Kuralları".
 - [x] 2. `core/grading`: kind doğrulaması (≤1 final, ≤1 makeup, makeup için final şart), ağırlıklı ortalama, yuvarlama, durum,
   hedef, uyarılar; aşağıdaki üç örnek birebir birim test
 - [x] 3. Repository: `kind` alanı, kural ihlalinde açık hata
-- [ ] 4. Gezinti: `(tabs)` = Dersler | Pomodoro | Ayarlar; `course/[id]` ders detayı; `course/[id]/edit` düzenleme
+- [x] 4. Gezinti: `(tabs)` = Dersler | Pomodoro | Ayarlar; `course/[id]` ders detayı; `course/[id]/edit` düzenleme
 - [ ] 5. Not bileşenleri ekranı + sonuç özeti (ortalama, durum, "en az X", uyarılar)
 
 **Kabul:** Aşağıdaki örneklerde testler geçer; ekran sonucu doğru gösterir.

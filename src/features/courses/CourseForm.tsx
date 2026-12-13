@@ -32,11 +32,12 @@ export function CourseForm({ courseId }: { courseId?: string }) {
 
   // Kaydet/sil bittiğinde isDirty zaten false; çıkış uyarı çıkarmaz.
   useEffect(() => {
-    if (form.done) {
-      if (router.canGoBack()) router.back();
-      else router.replace('/');
-    }
-  }, [form.done, router]);
+    if (!form.done) return;
+    // Silinen dersin detay ekranı yığında kalmasın: listeye kadar kapat.
+    if (form.deleted) router.dismissTo('/');
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }, [form.done, form.deleted, router]);
 
   const confirmDelete = () => {
     const name = form.values.name.trim() || 'Bu ders';

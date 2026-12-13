@@ -14,6 +14,7 @@ import { Button } from '@/ui/Button';
 import { useBottomInset } from '@/ui/useBottomInset';
 import { BUSY_TEXT, EXPORTED_TEXT, importedText, statusAnnouncement } from './statusAnnouncement';
 import { importHint } from './summarizeImport';
+import { setBackupBusy } from './backupBusy';
 import { useBackup, type BackupStatus } from './useBackup';
 import { useBlockLeavingWhile } from './useBlockLeavingWhile';
 
@@ -53,6 +54,12 @@ export function BackupScreen() {
   const { status, busy, lastExportedAt, exportNow, pickAndImport } = useBackup();
   const bottomInset = useBottomInset();
   useBlockLeavingWhile(busy); // işlem sürerken geri/çıkış engelli
+
+  // Sekme çubuğu (`tabPress`) işlem sürerken sekme değişimini engellesin diye durumu paylaş.
+  useEffect(() => {
+    setBackupBusy(busy);
+    return () => setBackupBusy(false);
+  }, [busy]);
 
   // Durum değişince ekran okuyucuya duyur (iOS ve Android; rol/canlı bölge tek başına yetmez).
   useEffect(() => {

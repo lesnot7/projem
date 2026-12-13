@@ -27,6 +27,7 @@ describe('useCourseForm: yeni kayıt', () => {
 
     expect(ok).toBe(true);
     expect(result.current.done).toBe(true);
+    expect(result.current.deleted).toBe(false); // kaydetme: detaya geri dönülür
     const [saved] = await repos.courses.list();
     expect(saved).toMatchObject({ name: 'Fizik', term: null, theoryHours: 2.5, practiceHours: 1.5, absenceLimitPercent: 30 });
   });
@@ -177,6 +178,7 @@ describe('useCourseForm: düzenleme', () => {
     });
     expect(ok).toBe(true);
     expect(result.current.done).toBe(true);
+    expect(result.current.deleted).toBe(true);
     expect(result.current.isDirty).toBe(false);
     expect(await repos.courses.getById(course.id)).toBeNull();
 

@@ -19,7 +19,7 @@ describe('CourseList', () => {
     expect(router.push).toHaveBeenCalledWith('/course/new');
   });
 
-  it('dersleri listeler; karta dokununca düzenleme ekranına gider', async () => {
+  it('dersleri listeler; karta dokununca ders detayına gider', async () => {
     const { repos, wrapper } = await setupHarness();
     await repos.courses.create({ ...newCourse, term: '2026 Güz' });
     const fizik = await repos.courses.create({ ...newCourse, name: 'Fizik' });

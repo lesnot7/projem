@@ -8,6 +8,7 @@ export function createExpoRouterMock() {
   const router = {
     back: jest.fn(),
     replace: jest.fn(),
+    dismissTo: jest.fn(),
     push: jest.fn(),
     canGoBack: jest.fn(() => true),
   };
@@ -19,6 +20,7 @@ export function createExpoRouterMock() {
     useRouter: () => router,
     useNavigation: () => navigation,
     useFocusEffect: (callback: () => void) => useEffect(callback, [callback]),
+    Stack: { Screen: () => null },
     __router: router,
     __navigation: navigation,
   };
