@@ -18,7 +18,7 @@ import { useResponsiveLayout } from '@/ui/useResponsiveLayout';
 import { useScrollIntoView } from '@/ui/useScrollIntoView';
 import { COURSE_FORM_FIELDS } from './courseFormFields';
 import { useCourseForm } from './useCourseForm';
-import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/features/shared/useUnsavedChangesGuard';
 
 /** Yeni ders (courseId yok) ve düzenleme (courseId var) için ortak form. */
 export function CourseForm({ courseId }: { courseId?: string }) {

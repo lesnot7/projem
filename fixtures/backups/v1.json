@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-06-01T00:00:00.000Z",
+  "appVersion": "1.0.0",
+  "data": {
+    "courses": [
+      {
+        "id": "golden-id-1",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "deletedAt": null,
+        "name": "Matematik",
+        "term": "2026 Güz",
+        "weeklyHours": 4,
+        "theoryHours": 3,
+        "practiceHours": 1,
+        "absenceLimitPercent": 30,
+        "passingGrade": 50,
+        "finalMinGrade": null
+      },
+      {
+        "id": "golden-id-2",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:02:00.000Z",
+        "deletedAt": "2026-01-01T00:02:00.000Z",
+        "name": "Fizik",
+        "term": null,
+        "weeklyHours": 4,
+        "theoryHours": 3,
+        "practiceHours": 1,
+        "absenceLimitPercent": 30,
+        "passingGrade": 50,
+        "finalMinGrade": 40
+      }
+    ],
+    "gradeComponents": [
+      {
+        "id": "golden-id-3",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:01:00.000Z",
+        "deletedAt": null,
+        "courseId": "golden-id-1",
+        "name": "Vize",
+        "weight": 40,
+        "score": null
+      },
+      {
+        "id": "golden-id-4",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:02:00.000Z",
+        "deletedAt": "2026-01-01T00:02:00.000Z",
+        "courseId": "golden-id-2",
+        "name": "Final",
+        "weight": 60,
+        "score": 72.5
+      }
+    ],
+    "absences": [
+      {
+        "id": "golden-id-5",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:01:00.000Z",
+        "deletedAt": null,
+        "courseId": "golden-id-1",
+        "date": "2026-03-05T08:00:00.000Z",
+        "hours": 2,
+        "type": "theory",
+        "note": null
+      },
+      {
+        "id": "golden-id-6",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:02:00.000Z",
+        "deletedAt": "2026-01-01T00:02:00.000Z",
+        "courseId": "golden-id-2",
+        "date": "2026-03-06T08:00:00.000Z",
+        "hours": 1,
+        "type": "practice",
+        "note": "Rapor"
+      }
+    ],
+    "focusSessions": [
+      {
+        "id": "golden-id-7",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:01:00.000Z",
+        "deletedAt": null,
+        "courseId": "golden-id-1",
+        "startedAt": "2026-04-01T09:00:00.000Z",
+        "plannedEndAt": "2026-04-01T09:25:00.000Z",
+        "completedAt": "2026-04-01T09:25:00.000Z",
+        "durationMin": 25,
+        "type": "work"
+      },
+      {
+        "id": "golden-id-8",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:01:00.000Z",
+        "deletedAt": null,
+        "courseId": null,
+        "startedAt": "2026-04-01T10:00:00.000Z",
+        "plannedEndAt": "2026-04-01T10:05:00.000Z",
+        "completedAt": null,
+        "durationMin": 5,
+        "type": "break"
+      }
+    ],
+    "settings": [
+      {
+        "id": "golden-id-10",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:02:00.000Z",
+        "deletedAt": "2026-01-01T00:02:00.000Z",
+        "key": "old.key",
+        "value": "x"
+      },
+      {
+        "id": "golden-id-9",
+        "createdAt": "2026-01-01T00:01:00.000Z",
+        "updatedAt": "2026-01-01T00:01:00.000Z",
+        "deletedAt": null,
+        "key": "pomodoro.workMin",
+        "value": "25"
+      }
+    ]
+  }
+}

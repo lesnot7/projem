@@ -1,3 +1,4 @@
+import { isFiniteNumber, isPercent } from '../numbers/ranges';
 import type { BackupData } from './types';
 
 export type FieldCheck = (value: unknown) => boolean;
@@ -25,9 +26,9 @@ const dayOrIso: FieldCheck = (v) =>
 
 const text: FieldCheck = (v) => typeof v === 'string';
 const nonEmpty: FieldCheck = (v) => typeof v === 'string' && v.trim().length > 0;
-const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const finite = isFiniteNumber;
 const hours: FieldCheck = (v) => finite(v) && v >= 0;
-const percent: FieldCheck = (v) => finite(v) && v >= 0 && v <= 100;
+const percent: FieldCheck = isPercent;
 const wholeMinutes: FieldCheck = (v) => Number.isInteger(v) && (v as number) >= 0;
 const nullable = (check: FieldCheck): FieldCheck => (v) => v === null || check(v);
 const oneOf = (...allowed: string[]): FieldCheck => (v) => typeof v === 'string' && allowed.includes(v);

@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { CourseList } from '../CourseList';
 import { newCourse, setupHarness } from '../testUtils/testHarness';
 
-jest.mock('expo-router', () => jest.requireActual('../testUtils/mockExpoRouter').createExpoRouterMock());
+jest.mock('expo-router', () => jest.requireActual('../../shared/testUtils/mockExpoRouter').createExpoRouterMock());
 const { __router: router } = jest.requireMock('expo-router');
 
 beforeEach(() => jest.clearAllMocks());
@@ -30,6 +31,38 @@ describe('CourseList', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Fizik' }));
     expect(router.push).toHaveBeenCalledWith(`/course/${fizik.id}`);
+  });
+
+  describe('sütun genişliği', () => {
+    const original = Dimensions.get('window');
+    afterEach(() => Dimensions.set({ window: original }));
+    const widthOf = (id: string) => StyleSheet.flatten(screen.getByTestId(`course-cell-${id}`).props.style).width;
+
+    it('tablette tek kalan son kart satırı doldurmaz (yarım genişlik)', async () => {
+      Dimensions.set({ window: { width: 820, height: 1000, scale: 2, fontScale: 1 } });
+      const { repos, wrapper } = await setupHarness();
+      const ids = [];
+      for (const name of ['A', 'B', 'C']) ids.push((await repos.courses.create({ ...newCourse, name })).id);
+      await render(<CourseList />, { wrapper });
+      await screen.findByText('C');
+      ids.forEach((id) => expect(widthOf(id)).toBe('50%'));
+    });
+
+    it('telefonda kartlar tam genişlik', async () => {
+      Dimensions.set({ window: { width: 390, height: 800, scale: 2, fontScale: 1 } });
+      const { repos, wrapper } = await setupHarness();
+      const course = await repos.courses.create(newCourse);
+      await render(<CourseList />, { wrapper });
+      await screen.findByText('Matematik');
+      expect(widthOf(course.id)).toBe('100%');
+    });
+  });
+
+  it('ondalıklı sayıları virgülle gösterir', async () => {
+    const { repos, wrapper } = await setupHarness();
+    await repos.courses.create({ ...newCourse, weeklyHours: 4.5, theoryHours: 3, practiceHours: 1.5 });
+    await render(<CourseList />, { wrapper });
+    expect(await screen.findByText(/Haftalık 4,5 saat/)).toBeTruthy();
   });
 
   it('silinen ders listede görünmez', async () => {

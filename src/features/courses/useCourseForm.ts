@@ -9,8 +9,8 @@ import {
   type CourseFormField,
   type CourseFormState,
 } from './courseFormModel';
-import { errorMessage } from './errorMessage';
-import { useRepositories } from './RepositoryProvider';
+import { errorMessage } from '@/core/errors/errorMessage';
+import { useRepositories } from '@/features/shared/RepositoryProvider';
 
 /**
  * Ders formu. `courseId` verilirse düzenleme, verilmezse yeni kayıt modudur.

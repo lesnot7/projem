@@ -1,3 +1,5 @@
+import { isFiniteNumber, isPercent } from '../numbers/ranges';
+
 /** Ders formunun doğrulanacak girdisi. Saf TS: hiçbir katmana bağlı değildir. */
 export interface CourseInput {
   name: string;
@@ -20,18 +22,14 @@ export type CourseValidation =
 /** Ondalık toplamlarda (1.1 + 2.2 gibi) kayan nokta hatasını tolere eder. */
 const EPSILON = 1e-9;
 
-function isNumber(v: number): boolean {
-  return typeof v === 'number' && Number.isFinite(v);
-}
-
 function checkHours(errors: CourseErrors, field: CourseField, v: number): void {
-  if (!isNumber(v)) errors[field] = 'Geçerli bir sayı girin.';
+  if (!isFiniteNumber(v)) errors[field] = 'Geçerli bir sayı girin.';
   else if (v < 0) errors[field] = 'Saat 0 veya daha büyük olmalı.';
 }
 
 function checkPercent(errors: CourseErrors, field: CourseField, v: number): void {
-  if (!isNumber(v)) errors[field] = 'Geçerli bir sayı girin.';
-  else if (v < 0 || v > 100) errors[field] = 'Değer 0 ile 100 arasında olmalı.';
+  if (!isFiniteNumber(v)) errors[field] = 'Geçerli bir sayı girin.';
+  else if (!isPercent(v)) errors[field] = 'Değer 0 ile 100 arasında olmalı.';
 }
 
 /**

@@ -34,9 +34,9 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 - [x] 7. Son yedek bilgisi: `lastExportedAt` (`meta` tablosunda, cihaza özgü; yedeğe girmez, restore etkilemez) + yedek ekranında "Son yedek: 3 gün önce"
 
 ### Grup C — Faz 2 öncesi
-- [ ] 9. Altın dosya testi: repoda şimdiki sürümden gerçek yedek dosyası, her sürümde ayrıştırılır;
+- [x] 9. Altın dosya testi: repoda şimdiki sürümden gerçek yedek dosyası, her sürümde ayrıştırılır;
   "her eski sürüm için yedek migrate adımı var" testi
-- [ ] 10. Ortak parçaları taşı: `RepositoryProvider`, `useUnsavedChangesGuard`, `errorMessage`, `parseNumber`;
+- [x] 10. Ortak parçaları taşı: `RepositoryProvider`, `useUnsavedChangesGuard`, `errorMessage`, `parseNumber`;
   yüzde aralığı kuralı tek kaynak (`core`); virgüllü `formatNumber`; tablette tek kalan son kart düzeltmesi; `.gitattributes`
 - [ ] 11. Faz 2 hazırlığı (kod yok, karar): "ders detayı" ekranı ve `(tabs)` yapısı; "Final" bileşeni için alan
   (`isFinal`/`kind`, ilk gerçek migration + yedek migrate adımı); kullanıcıdan gerçek hesap örnekleri
@@ -47,12 +47,15 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 
 ### Cihazda doğrulanacak (Expo Go, her grup sonrası)
 - [ ] Paylaşımın karşı tarafı: Drive/Gmail'e gönder, alıcıda dosya boş değil, oradan geri indirip yükle
+  - Bilinen platform sınırı (kabul edildi): Android paylaşım penceresi geri tuşuyla kapatılınca `shareAsync` yine boş döner; "Yedek paylaşıma hazırlandı" ve "Son yedek: az önce" görünür. İptal ile gönderim ayırt edilemez, V1'de dokunulmuyor.
 - [ ] Seçici kaynakları: İndirilenler, Drive, Gmail eki (Android `content://` okuması)
 - [ ] Hata dosyaları: bozuk JSON, fotoğraf, `schemaVersion: 2`, aralık dışı not, seçici iptali; veri değişmemeli
+  - Doğrulandı: JSON olmayan dosya reddi. Kalan: fotoğraf, `schemaVersion: 2`, aralık dışı not, seçici iptali
 - [ ] Dayanıklılık: çift dokunuş, paylaşım açıkken arka plana alma, döndürme
-- [ ] Yedeğin haline döndür: silinen ders geri gelir, yedekte olmayan ders gizlenir; Android Alert üç düğmesi doğru sırada
+- [x] Yedeğin haline döndür: silinen ders geri gelir, yedekte olmayan ders gizlenir; Android Alert üç düğmesi doğru sırada
 - [ ] Girdi koruması: çok büyük dosya (video) seçilince okunmadan hata verir; işlem sürerken geri tuşu/başlık oku/jest çıkışı engeller; TalkBack durum mesajlarını tek kez okur (hata mesajında çift okuma var mı)
-- [ ] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
+- [ ] Sayı gösterimi ve tablet: ders kartında ve formda ondalık virgül (`4,5`); tablette 3 dersle son kart yarım genişlikte kalır
+- [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
 - [ ] `core/grading`: ağırlıklı ortalama, baraj, "finalden kaç almalıyım"

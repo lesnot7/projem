@@ -10,7 +10,7 @@ import { createRepositories, type Repositories } from '@/data/repositories';
 import { nowIso } from '@/data/repositories/ids';
 import { BackupProvider } from '@/features/backup/BackupProvider';
 import { expoBackupIO } from '@/features/backup/expoBackupIO';
-import { RepositoryProvider } from '@/features/courses/RepositoryProvider';
+import { RepositoryProvider } from '@/features/shared/RepositoryProvider';
 
 interface Services {
   repositories: Repositories;

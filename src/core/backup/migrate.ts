@@ -1,3 +1,4 @@
+import { errorMessage } from '../errors/errorMessage';
 import type { BackupMigration } from './types';
 
 /**
@@ -29,8 +30,7 @@ export function migrateBackup(
     try {
       current = { ...step.migrate(current), schemaVersion: version + 1 };
     } catch (e) {
-      const reason = e instanceof Error ? e.message : String(e);
-      return { ok: false, message: `Sürüm ${version} yedeği dönüştürülemedi: ${reason}` };
+      return { ok: false, message: `Sürüm ${version} yedeği dönüştürülemedi: ${errorMessage(e)}` };
     }
   }
   return { ok: true, value: current };

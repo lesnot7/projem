@@ -6,7 +6,7 @@ import { BackupProvider } from '../BackupProvider';
 import { BackupScreen } from '../BackupScreen';
 import type { BackupIO } from '../backupIO';
 
-jest.mock('expo-router', () => jest.requireActual('../../courses/testUtils/mockExpoRouter').createExpoRouterMock());
+jest.mock('expo-router', () => jest.requireActual('../../shared/testUtils/mockExpoRouter').createExpoRouterMock());
 const { __navigation: navigation } = jest.requireMock('expo-router');
 
 const none = { added: 0, updated: 0, unchanged: 0, keptLocal: 0, hidden: 0 };

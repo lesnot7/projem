@@ -1,5 +1,13 @@
 const expoConfig = require('eslint-config-expo/flat');
 
+/** Başka bir özelliğin (features/<ad>) içe aktarılmasını yasaklayan desenler (alias ve göreli yol). */
+const crossFeature = (name) => [
+  {
+    group: [`@/features/${name}`, `@/features/${name}/*`, `**/features/${name}/**`, `../${name}/**`, `../../${name}/**`],
+    message: `Özellikler birbirine bağlanamaz (${name}); ortak kod features/shared altına taşınmalı.`,
+  },
+];
+
 module.exports = [
   { ignores: ['node_modules/**', '.expo/**', 'dist/**'] },
   ...expoConfig,
@@ -18,6 +26,21 @@ module.exports = [
           ],
         },
       ],
+    },
+  },
+  {
+    // Özellikler birbirine bağlanamaz; ortak kod src/features/shared altındadır.
+    files: ['src/features/courses/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: crossFeature('backup') }] },
+  },
+  {
+    files: ['src/features/backup/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: crossFeature('courses') }] },
+  },
+  {
+    files: ['src/features/shared/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup')] }],
     },
   },
 ];

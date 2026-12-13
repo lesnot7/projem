@@ -4,7 +4,7 @@ import { Alert, type AlertButton } from 'react-native';
 import { CourseForm } from '../CourseForm';
 import { newCourse, setupHarness } from '../testUtils/testHarness';
 
-jest.mock('expo-router', () => jest.requireActual('../testUtils/mockExpoRouter').createExpoRouterMock());
+jest.mock('expo-router', () => jest.requireActual('../../shared/testUtils/mockExpoRouter').createExpoRouterMock());
 const { __router: router, __navigation: navigation } = jest.requireMock('expo-router');
 
 beforeEach(() => {

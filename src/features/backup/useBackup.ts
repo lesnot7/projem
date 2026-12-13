@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { errorMessage } from '@/core/errors/errorMessage';
 import type { ImportMode, ImportResult } from '@/data/backup';
 import { useBackupContext } from './BackupProvider';
 
@@ -9,8 +10,6 @@ export type BackupStatus =
   | { kind: 'exported' }
   | { kind: 'imported'; result: ImportResult }
   | { kind: 'error'; message: string };
-
-const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /**
  * Yedeği paylaşma ve yedekten geri yükleme. İşlem sürerken ikinci çağrı yok sayılır
@@ -42,7 +41,7 @@ export function useBackup() {
       try {
         setStatus(await work());
       } catch (e) {
-        setStatus({ kind: 'error', message: messageOf(e) });
+        setStatus({ kind: 'error', message: errorMessage(e) });
       } finally {
         running.current = false;
       }

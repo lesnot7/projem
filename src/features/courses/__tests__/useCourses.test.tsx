@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
 
-import { useRepositories } from '../RepositoryProvider';
+import { useRepositories } from '@/features/shared/RepositoryProvider';
 import { useCourses } from '../useCourses';
 import { newCourse, setupHarness } from '../testUtils/testHarness';
 

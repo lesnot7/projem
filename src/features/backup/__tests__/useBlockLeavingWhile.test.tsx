@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react-native';
 
 import { useBlockLeavingWhile } from '../useBlockLeavingWhile';
 
-jest.mock('expo-router', () => jest.requireActual('../../courses/testUtils/mockExpoRouter').createExpoRouterMock());
+jest.mock('expo-router', () => jest.requireActual('../../shared/testUtils/mockExpoRouter').createExpoRouterMock());
 const { __navigation: navigation } = jest.requireMock('expo-router');
 
 beforeEach(() => jest.clearAllMocks());

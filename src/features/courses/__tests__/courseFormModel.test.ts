@@ -4,30 +4,7 @@ import {
   defaultFormState,
   formToInput,
   isSameForm,
-  parseNumber,
 } from '../courseFormModel';
-
-describe('parseNumber', () => {
-  it.each([
-    ['4', 4],
-    ['2.5', 2.5],
-    ['2,5', 2.5],
-    [' 7 ', 7],
-    ['0', 0],
-    ['.5', 0.5],
-    ['5.', 5],
-    ['-1', -1],
-  ])('%p → %p', (text, expected) => {
-    expect(parseNumber(text)).toBe(expected);
-  });
-
-  it.each(['', '   ', 'abc', '1,2,3', '1.2.3', '2 5', '--1', '1e3', ','])(
-    'geçersiz metin %p → NaN',
-    (text) => {
-      expect(Number.isNaN(parseNumber(text))).toBe(true);
-    },
-  );
-});
 
 describe('formToInput', () => {
   it('varsayılan formda boş zorunlu sayılar NaN olur (0 sayılmaz)', () => {
@@ -67,13 +44,17 @@ describe('courseToForm', () => {
     expect(courseToForm(course)).toEqual({
       name: 'Fizik',
       term: '',
-      weeklyHours: '4.5',
+      weeklyHours: '4,5',
       theoryHours: '3',
-      practiceHours: '1.5',
+      practiceHours: '1,5',
       absenceLimitPercent: '25',
       passingGrade: '60',
       finalMinGrade: '',
     });
+  });
+
+  it('ondalık virgülle yazar; gösterimdeki 2 basamak sınırı formda uygulanmaz', () => {
+    expect(courseToForm({ ...course, weeklyHours: 2.125 }).weeklyHours).toBe('2,125');
   });
 
   it('formToInput ile gidiş-dönüş değeri korur', () => {
@@ -87,5 +68,20 @@ describe('isSameForm', () => {
     const a = defaultFormState();
     expect(isSameForm(a, defaultFormState())).toBe(true);
     expect(isSameForm(a, { ...a, name: 'x' })).toBe(false);
+  });
+
+  it('sayı alanlarında 2,5 ile 2.5 aynı değerdir; metin alanlarında birebir karşılaştırılır', () => {
+    const a = { ...defaultFormState(), weeklyHours: '2,5' };
+    expect(isSameForm(a, { ...a, weeklyHours: '2.5' })).toBe(true);
+    expect(isSameForm(a, { ...a, weeklyHours: '2,50' })).toBe(true);
+    expect(isSameForm(a, { ...a, weeklyHours: '2,6' })).toBe(false);
+    expect(isSameForm({ ...a, name: 'Ali' }, { ...a, name: 'ali' })).toBe(false);
+  });
+
+  it('boş veya geçersiz sayı metni değişmiş sayılır', () => {
+    const a = defaultFormState(); // weeklyHours ''
+    expect(isSameForm(a, { ...a, weeklyHours: '0' })).toBe(false);
+    expect(isSameForm(a, { ...a, weeklyHours: 'abc' })).toBe(false);
+    expect(isSameForm({ ...a, weeklyHours: 'abc' }, { ...a, weeklyHours: 'abd' })).toBe(false);
   });
 });

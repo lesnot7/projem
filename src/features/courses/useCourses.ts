@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { Course } from '@/types/entities';
-import { errorMessage } from './errorMessage';
-import { useRepositories } from './RepositoryProvider';
+import { errorMessage } from '@/core/errors/errorMessage';
+import { useRepositories } from '@/features/shared/RepositoryProvider';
 
 /** Ders listesi: yükleme, yenileme ve silme (kaskad soft delete repository'de). */
 export function useCourses() {

@@ -10,7 +10,7 @@ Tüm tablolarda: `id` (UUID), `updatedAt`, `deletedAt` (soft delete). `createdAt
 | `absences` | courseId→courses, date, hours, type (theory/practice), note |
 | `focus_sessions` | courseId→courses (nullable), startedAt, plannedEndAt, completedAt (nullable), durationMin, type (work/break) |
 | `settings` | key, value (pomodoro süreleri vb.) |
-| `meta` | schemaVersion |
+| `meta` | schemaVersion, lastExportedAt (cihaza özgü; yedeğe girmez, birleştirme/restore etkilemez) |
 
 İlişkiler: `grade_components`, `absences` ve `focus_sessions` derse bağlıdır. Ders soft-delete edilince bağlı kayıtlar arayüzde gizlenir.
 
@@ -29,14 +29,18 @@ Tüm tablolarda: `id` (UUID), `updatedAt`, `deletedAt` (soft delete). `createdAt
 - Her tablo **tam satırlar** dizisidir (`id`, `createdAt`, `updatedAt`, `deletedAt` dahil). `settings` de satır dizisidir (anahtar→değer haritası değil); böylece `updatedAt`/`deletedAt` korunur ve birleştirme mümkün olur.
 - Soft-delete kayıtlar da yedeklenir (sync uyumu).
 - `schemaVersion`, veritabanı şema sürümüyle aynıdır (`LATEST_SCHEMA_VERSION`). **Şema değişikliği = yeni migration + `schemaVersion` artışı + `core/backup/migrate.ts`'e `{ from: N, migrate }` adımı.** Yeni tablo `data/backup/tables.ts` ve `core/backup/rowSpecs.ts`'e eklenmezse testler kırılır (şema uyum bekçisi).
+- **Altın dosyalar** (`fixtures/backups/v<N>.json`): her şema sürümünün gerçek dışa aktarma çıktısı, bir kez dondurulur; **asla elle düzenlenmez veya yeniden üretilmez**. `golden.test.ts` her sürüm için dosyanın varlığını, her eski sürüm için migrate adımını, dosyaların güncel sürüme taşınıp temiz kuruluma birebir yüklendiğini ve güncel dosyanın satır anahtarlarının `BACKUP_TABLES` sütunlarıyla aynı olduğunu doğrular. Şema değişikliğinde: önce mevcut sürümün dosyası repoda durur, migration + `schemaVersion` artışı + `migrate` adımı eklenir, sonra `GOLDEN_WRITE=1 npx jest golden -t "altın dosyasını üretir"` yeni sürümün dosyasını üretir. Hata düzeltmesi = yeni sürüm + migrate adımı.
 
 ### İçe aktarma akışı
 1. **Doğrulama** (`core/backup/parseBackup`, saf TS; hiçbir şey yazmaz): boyut sınırı → JSON → biçim → sürüm → satırlar. **Gelecekteki sürümden yedek reddedilir**, eski sürüm migrate zincirinden geçer. Alan tipleri/aralıkları, tekrar eden `id`/ayar anahtarı ve yetim `courseId` reddedilir; bilinmeyen alanlar atılır.
 2. **Otomatik yedek:** mevcut veri boş değilse `Paths.document/auto-backups/otomatik-yedek-<UTC>.json` olarak yazılır, en yeni 5 tutulur. Yazılamazsa içe aktarma başlamaz.
-3. **Birleştirme (tek transaction):** satırlar orijinal `id`/`createdAt`/`updatedAt`/`deletedAt` ile yazılır (repository `create`/`update` yolu kullanılmaz). Yerelde yoksa eklenir; varsa yalnızca yedekteki `updatedAt` **daha yeniyse** üzerine yazılır (eşitlikte yerel kalır). `settings` için `key` eşleşir ve yerel `id` korunur. **Fiziksel `DELETE` yoktur**; yedekte olmayan yerel kayıtlar korunur, silmeler `deletedAt` ile yayılır. Sonunda silinmiş dersin altında canlı kalan kayıtlar gizlenir (kaskad kuralı).
+3. **Yazma (tek transaction), iki mod:** satırlar orijinal `id`/`createdAt`/`updatedAt`/`deletedAt` ile yazılır (repository `create`/`update` yolu kullanılmaz). **`merge` (Birleştir):** yerelde yoksa eklenir; varsa yalnızca yedekteki `updatedAt` **daha yeniyse** üzerine yazılır. Eşitlikte `unchanged`, yerel daha yeniyse `keptLocal` sayılır (ikisinde de yerel kalır). **`restore` (Yedeğin haline döndür):** yedekteki satır `updatedAt`'e bakmadan kazanır (sütunlar zaten aynıysa `unchanged`); yedekte karşılığı olmayan canlı yerel satırlar soft-delete edilir (`hidden`). Ekran onayda İptal / Birleştir / Yedeğin haline döndür sunar; otomatik yedek (2. adım) her iki modda alınır. `settings` için `key` eşleşir ve yerel `id` korunur. **Fiziksel `DELETE` yoktur**; `merge`'de yedekte olmayan yerel kayıtlar korunur, silmeler `deletedAt` ile yayılır. Sonunda silinmiş dersin altında canlı kalan kayıtlar gizlenir (kaskad kuralı).
 4. Herhangi bir hatada transaction geri alınır. Aynı yedeği tekrar yüklemek veriyi değiştirmez (idempotent).
 
-Bilinen sınır: eski bir yedeği yüklemek, yedekten sonra eklenen kayıtları silmez.
+Bilinen sınır: `merge` modunda eski bir yedeği yüklemek, yedekten sonra eklenen veya silinen kayıtları geri almaz; bunun için `restore` modu kullanılır (gizlenen kayıtlar fiziksel silinmez, otomatik yedekte durur).
+
+### Dışa aktarma
+Dosya adı yerel tarih/saatle (`ogrenci-yedek-YYYY-AA-GG_SS-dd-ss.json`; `core/backup/exportFileName`). Geçici paylaşım kopyası hemen silinmez (Android alıcı sonradan okuyabilir), sonraki dışa aktarmada temizlenir. `shareAsync` iptal ile gönderimi ayırt edemez: "Yedek paylaşıma hazırlandı" ve `meta.lastExportedAt` pencere kapanınca yazılır (kabul edilen platform sınırı). Seçilen dosya `backupSizeError` ile okunmadan boyut kontrolünden geçer (40 MB).
 
 ## Sync Hazırlığı (V2)
 UUID + `updatedAt` + `deletedAt` sayesinde Supabase senkronizasyonu sonradan şema değişmeden eklenebilir.
@@ -48,7 +52,9 @@ app/                      Expo Router
 src/
   core/                   Saf TS iş mantığı + testleri
     courses/              Ders doğrulama (validateCourse)
-    backup/               Yedek biçimi: build, parse/doğrulama, sürüm migrate
+    numbers/              parseNumber (virgül kabul), formatNumber (virgülle yaz), yüzde aralığı tek kaynak (isPercent)
+    errors/               errorMessage
+    backup/               Yedek biçimi: build, parse/doğrulama, sürüm migrate, dosya adı, boyut sınırı, "son yedek" metni
     grading/
     attendance/
     pomodoro/
@@ -57,14 +63,18 @@ src/
     transaction.ts        runInTransaction (BEGIN / SAVEPOINT, kök çağrılar sıralı)
     migrations/
     repositories/         Arayüzler + SQLite implementasyonu
-    backup/               Dışa/içe aktarma, birleştirme, otomatik yedek, BackupService
+    backup/               Dışa/içe aktarma (merge/restore), otomatik yedek, son yedek zamanı (meta), BackupService
   features/<modül>/       Hook'lar, modüle özel bileşenler (courses, backup)
-  ui/                     Ortak bileşenler, useResponsiveLayout, useBottomInset
+  features/shared/        Özellikler arası ortak kod: RepositoryProvider, useUnsavedChangesGuard, testUtils/mockExpoRouter
+  ui/                     Ortak bileşenler (Button, TextField, ActionFooter: sabit alt çubuk), useResponsiveLayout,
+                          useBottomInset, useScrollIntoView (+ saf scrollTargetY: odaktaki alan klavyenin üstünde)
   types/                  Paylaşılan varlık tipleri (salt tip)
+fixtures/backups/         Altın yedek dosyaları (v<N>.json), değiştirilmez
 ```
 
 ## Katman Kuralları
 - `app` → `features` → `core` / `data`. `core` bağımsızdır.
+- **Özellikler birbirine bağlanmaz** (`features/courses` ↔ `features/backup`); ortak kod `features/shared`'dadır. ESLint `no-restricted-imports` ile zorunlu kılınır.
 - Repository arayüzü sayesinde depolama (SQLite → web/bulut) tek katmanda değiştirilebilir.
 - `core`, `src/types` altındaki **salt tip** tanımlarını import edebilir (çalışma zamanı kodu yok); başka hiçbir katmanı edemez.
 - Transaction gereken işlemler `runInTransaction(db, async (tx) => …)` kullanır ve repository'leri/SQL'i `tx` üzerinden çağırır. İç içe çağrı `SAVEPOINT` olur.

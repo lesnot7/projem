@@ -52,7 +52,7 @@ export function CourseList() {
         columnWrapperStyle={columns > 1 ? styles.row : undefined}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <View style={styles.cell}>
+          <View testID={`course-cell-${item.id}`} style={[styles.cell, { width: `${100 / columns}%` }]}>
             <CourseCard course={item} onPress={() => router.push(`/course/${item.id}`)} />
           </View>
         )}
@@ -69,6 +69,6 @@ const styles = StyleSheet.create({
   error: { fontSize: 15, color: '#dc2626', textAlign: 'center' },
   list: { padding: 10 },
   row: { alignItems: 'stretch' },
-  cell: { flex: 1, padding: 6 },
+  cell: { padding: 6 }, // genişlik sütun sayısından gelir: tek kalan son kart satırı doldurmaz
   footer: { padding: 16 },
 });

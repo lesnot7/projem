@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { createRepositories } from '@/data/repositories';
 import { createTestDb, createTestDeps } from '@/data/repositories/testUtils/testDb';
-import { RepositoryProvider } from '../RepositoryProvider';
+import { RepositoryProvider } from '@/features/shared/RepositoryProvider';
 
 export const newCourse = {
   name: 'Matematik',

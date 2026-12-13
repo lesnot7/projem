@@ -1,4 +1,6 @@
 import type { CourseInput } from '@/core/courses/validateCourse';
+import { formatNumber } from '@/core/numbers/formatNumber';
+import { parseNumber } from '@/core/numbers/parseNumber';
 import type { Course } from '@/types/entities';
 
 /** Form alanları ekranda metin olarak tutulur; sayıya çevirme burada yapılır. */
@@ -28,18 +30,6 @@ export function defaultFormState(): CourseFormState {
   };
 }
 
-const NUMBER_PATTERN = /^-?(\d+\.?\d*|\.\d+)$/;
-
-/**
- * Metni sayıya çevirir. Türkçe klavyedeki ondalık virgülü (2,5) kabul eder.
- * Boş veya geçersiz metin NaN döner; core doğrulaması bunu "Geçerli bir sayı girin" yapar
- * (boş alan sessizce 0 sayılmaz).
- */
-export function parseNumber(text: string): number {
-  const normalized = text.trim().replace(',', '.');
-  return NUMBER_PATTERN.test(normalized) ? Number(normalized) : NaN;
-}
-
 export function formToInput(form: CourseFormState): CourseInput {
   return {
     name: form.name,
@@ -54,19 +44,38 @@ export function formToInput(form: CourseFormState): CourseInput {
   };
 }
 
+/** Formda değer kaybı olmasın diye gösterimdeki 2 basamaktan geniş yazılır (ondalık virgülle). */
+const FORM_DIGITS = 6;
+const formNumber = (n: number) => formatNumber(n, FORM_DIGITS);
+
 export function courseToForm(course: Course): CourseFormState {
   return {
     name: course.name,
     term: course.term ?? '',
-    weeklyHours: String(course.weeklyHours),
-    theoryHours: String(course.theoryHours),
-    practiceHours: String(course.practiceHours),
-    absenceLimitPercent: String(course.absenceLimitPercent),
-    passingGrade: String(course.passingGrade),
-    finalMinGrade: course.finalMinGrade === null ? '' : String(course.finalMinGrade),
+    weeklyHours: formNumber(course.weeklyHours),
+    theoryHours: formNumber(course.theoryHours),
+    practiceHours: formNumber(course.practiceHours),
+    absenceLimitPercent: formNumber(course.absenceLimitPercent),
+    passingGrade: formNumber(course.passingGrade),
+    finalMinGrade: course.finalMinGrade === null ? '' : formNumber(course.finalMinGrade),
   };
 }
 
+const NUMERIC_FIELDS: ReadonlySet<CourseFormField> = new Set<CourseFormField>([
+  'weeklyHours',
+  'theoryHours',
+  'practiceHours',
+  'absenceLimitPercent',
+  'passingGrade',
+  'finalMinGrade',
+]);
+
+/** Sayı alanlarında "2,5" ile "2.5" aynı değerdir (değişmemiş sayılır); geçersiz/boş metin birebir karşılaştırılır. */
 export function isSameForm(a: CourseFormState, b: CourseFormState): boolean {
-  return (Object.keys(a) as CourseFormField[]).every((key) => a[key] === b[key]);
+  return (Object.keys(a) as CourseFormField[]).every((key) => {
+    if (a[key] === b[key]) return true;
+    if (!NUMERIC_FIELDS.has(key)) return false;
+    const x = parseNumber(a[key]);
+    return Number.isFinite(x) && x === parseNumber(b[key]);
+  });
 }

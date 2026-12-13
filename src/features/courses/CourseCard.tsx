@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { formatNumber } from '@/core/numbers/formatNumber';
 import type { Course } from '@/types/entities';
 
 export function CourseCard({ course, onPress }: { course: Course; onPress: () => void }) {
@@ -13,8 +14,8 @@ export function CourseCard({ course, onPress }: { course: Course; onPress: () =>
       <Text style={styles.name}>{course.name}</Text>
       {course.term ? <Text style={styles.meta}>{course.term}</Text> : null}
       <Text style={styles.meta}>
-        Haftalık {course.weeklyHours} saat · Devamsızlık %{course.absenceLimitPercent} · Geçme{' '}
-        {course.passingGrade}
+        Haftalık {formatNumber(course.weeklyHours)} saat · Devamsızlık %
+        {formatNumber(course.absenceLimitPercent)} · Geçme {formatNumber(course.passingGrade)}
       </Text>
     </Pressable>
   );
