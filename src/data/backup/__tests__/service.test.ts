@@ -61,3 +61,64 @@ describe('createBackupService', () => {
     );
   });
 });
+
+describe('createBackupService: otomatik yedekler', () => {
+  const NAME_OLD = 'otomatik-yedek-2026-05-01T08-00-00-000Z.json';
+  const NAME_NEW = 'otomatik-yedek-2026-06-01T08-00-00-000Z.json';
+
+  it('listAutoBackups: en yeni önce, ad ve boyutla', async () => {
+    const store = new FakeStore();
+    store.files.set(NAME_OLD, 'aaa');
+    store.files.set(NAME_NEW, 'bbbbbb');
+    const service = createBackupService(await createTestDb(), importDeps(store));
+    expect(await service.listAutoBackups()).toEqual([
+      { fileName: NAME_NEW, sizeBytes: 6 },
+      { fileName: NAME_OLD, sizeBytes: 3 },
+    ]);
+  });
+
+  it('readAutoBackup: geçerli adı okur; yol ayracı veya başka adı reddeder', async () => {
+    const store = new FakeStore();
+    store.files.set(NAME_NEW, 'icerik');
+    const service = createBackupService(await createTestDb(), importDeps(store));
+    expect(await service.readAutoBackup(NAME_NEW)).toBe('icerik');
+    await expect(service.readAutoBackup(`../${NAME_NEW}`)).rejects.toThrow('Geçersiz');
+    await expect(service.readAutoBackup('ogrenci-yedek.json')).rejects.toThrow('Geçersiz');
+  });
+
+  it('restoreAutoBackup: seçilen otomatik yedeği geri yükler', async () => {
+    const { db: source } = await seededDb();
+    const { text } = await createBackupService(source, importDeps()).createExport();
+    const store = new FakeStore();
+    store.files.set(NAME_NEW, text);
+
+    const target = await createTestDb();
+    const outcome = await createBackupService(target, importDeps(store)).restoreAutoBackup(NAME_NEW, 'restore');
+    expect(outcome.ok && outcome.result.courses.added).toBe(2);
+    expect(store.files.size).toBe(1); // hedef boştu: ek otomatik yedek yazılmadı
+  });
+
+  it('restoreAutoBackup: dolu veride önce mevcut verinin otomatik yedeği alınır (geri alınabilir)', async () => {
+    const { db: source } = await seededDb('src');
+    const { text } = await createBackupService(source, importDeps()).createExport();
+    const store = new FakeStore();
+    store.files.set(NAME_OLD, text);
+
+    const { db: target } = await seededDb('tgt');
+    await createBackupService(target, importDeps(store)).restoreAutoBackup(NAME_OLD, 'restore');
+    expect(store.files.size).toBe(2);
+  });
+
+  it('restoreAutoBackup: bozuk dosyada ok:false döner ve veri değişmez', async () => {
+    const store = new FakeStore();
+    store.files.set(NAME_NEW, '{bozuk');
+    const { db: target } = await seededDb('tgt');
+    const service = createBackupService(target, importDeps(store));
+    const before = (await service.createExport()).text;
+
+    const outcome = await service.restoreAutoBackup(NAME_NEW, 'restore');
+    expect(outcome).toMatchObject({ ok: false, error: { code: 'invalid-json' } });
+    expect((await service.createExport()).text).toBe(before);
+    expect(store.files.size).toBe(1);
+  });
+});

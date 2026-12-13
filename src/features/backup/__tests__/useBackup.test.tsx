@@ -20,6 +20,9 @@ function fakes() {
     restoreFromText: jest.fn().mockResolvedValue({ ok: true, result: okResult }),
     getLastExportedAt: jest.fn().mockResolvedValue(null),
     markExported: jest.fn().mockResolvedValue(undefined),
+    listAutoBackups: jest.fn().mockResolvedValue([]),
+    readAutoBackup: jest.fn().mockResolvedValue('{"x":1}'),
+    restoreAutoBackup: jest.fn().mockResolvedValue({ ok: true, result: okResult }),
   };
   const io: jest.Mocked<BackupIO> = {
     shareBackup: jest.fn().mockResolvedValue(undefined),

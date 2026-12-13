@@ -9,6 +9,7 @@ import {
   autoBackupFileName,
   type BackupFileStore,
 } from './fileStore';
+import { sameAsLatestAutoBackup } from './autoBackupDedupe';
 import { hideRowsMissingFromBackup } from './hideMissingRows';
 import {
   hideChildrenOfDeletedCourses,
@@ -50,7 +51,7 @@ export async function importBackup(
 
   const result = await runInTransaction(db, async (tx) => {
     const current = await exportBackup(tx, deps);
-    if (!isEmpty(current.data)) {
+    if (!isEmpty(current.data) && !(await sameAsLatestAutoBackup(deps.store, current))) {
       try {
         await deps.store.saveAutoBackup(autoBackupFileName(current.exportedAt), serializeBackup(current));
       } catch (error) {

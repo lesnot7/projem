@@ -16,6 +16,18 @@ export class FakeStore implements BackupFileStore {
     this.files.set(fileName, text);
   }
 
+  async listAutoBackups() {
+    return [...this.files.entries()]
+      .map(([fileName, text]) => ({ fileName, sizeBytes: text.length }))
+      .sort((a, b) => b.fileName.localeCompare(a.fileName));
+  }
+
+  async readAutoBackup(fileName: string): Promise<string> {
+    const text = this.files.get(fileName);
+    if (text === undefined) throw new Error('yok');
+    return text;
+  }
+
   async pruneAutoBackups(keep: number): Promise<void> {
     this.pruned.push(keep);
   }

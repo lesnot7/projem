@@ -14,3 +14,4 @@ export {
   type ParseBackupOptions,
   type ParseBackupResult,
 } from './types';
+export { autoBackupLabel, autoBackupTime, formatBytes, isAutoBackupName } from './autoBackupInfo';

@@ -21,6 +21,9 @@ function setup(lastExportedAt: string | null = null) {
     restoreFromText: jest.fn().mockResolvedValue({ ok: true, result }),
     getLastExportedAt: jest.fn().mockResolvedValue(lastExportedAt),
     markExported: jest.fn().mockResolvedValue(undefined),
+    listAutoBackups: jest.fn().mockResolvedValue([]),
+    readAutoBackup: jest.fn().mockResolvedValue('{"x":1}'),
+    restoreAutoBackup: jest.fn().mockResolvedValue({ ok: true, result }),
   };
   const io: jest.Mocked<BackupIO> = {
     shareBackup: jest.fn().mockResolvedValue(undefined),
