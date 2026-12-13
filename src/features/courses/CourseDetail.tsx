@@ -1,5 +1,5 @@
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { formatNumber } from '@/core/numbers/formatNumber';
@@ -7,8 +7,11 @@ import { Button } from '@/ui/Button';
 import { useBottomInset } from '@/ui/useBottomInset';
 import { useCourse } from './useCourse';
 
-/** Ders detayı. Not bileşenleri ve sonuç özeti Faz 2 / Adım 5'te eklenir. */
-export function CourseDetail({ courseId }: { courseId: string }) {
+/**
+ * Ders detayı. Not bölümü gibi başka özelliklerin içeriği `children` ile verilir
+ * (özellikler birbirini import etmez; birleştirme `app/` rotasında yapılır).
+ */
+export function CourseDetail({ courseId, children }: { courseId: string; children?: ReactNode }) {
   const router = useRouter();
   const bottomInset = useBottomInset();
   const { course, loading, error, refresh } = useCourse(courseId);
@@ -42,6 +45,7 @@ export function CourseDetail({ courseId }: { courseId: string }) {
         {formatNumber(course.absenceLimitPercent)} · Geçme {formatNumber(course.passingGrade)}
       </Text>
       <Button title="Düzenle" onPress={() => router.push(`/course/${course.id}/edit`)} />
+      {children}
     </ScrollView>
   );
 }

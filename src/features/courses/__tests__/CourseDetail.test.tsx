@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { CourseDetail } from '../CourseDetail';
 import { newCourse, setupHarness } from '../testUtils/testHarness';
@@ -20,6 +21,18 @@ describe('CourseDetail', () => {
     expect(await screen.findByText('Fizik')).toBeTruthy();
     expect(screen.getByText('2026 Güz')).toBeTruthy();
     expect(screen.getByText(/Haftalık 4 saat/)).toBeTruthy();
+  });
+
+  it('children ders bilgisinin altında gösterilir', async () => {
+    const { repos, wrapper } = await setupHarness();
+    const course = await repos.courses.create(newCourse);
+    await render(
+      <CourseDetail courseId={course.id}>
+        <Text>Not bölümü</Text>
+      </CourseDetail>,
+      { wrapper },
+    );
+    expect(await screen.findByText('Not bölümü')).toBeTruthy();
   });
 
   it('"Düzenle" düzenleme ekranına gider', async () => {

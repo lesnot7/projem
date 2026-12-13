@@ -49,7 +49,9 @@ UUID + `updatedAt` + `deletedAt` sayesinde Supabase senkronizasyonu sonradan şe
 ```
 app/                      Expo Router
   (tabs)/                 Dersler | Pomodoro | Ayarlar (yedekleme Ayarlar'da)
-  course/[id]             Ders detayı: sonuç özeti, Notlar, (Faz 3) Devamsızlık
+  course/[id]             Ders detayı: sonuç özeti, Notlar, (Faz 3) Devamsızlık (CourseDetail + GradingSection `app/` rotasında birleşir)
+  course/[id]/component/new            Not bileşeni ekleme (tür seçimi yalnızca burada)
+  course/[id]/component/[componentId]  Not bileşeni düzenleme/silme (tür yalnızca etiket)
   course/[id]/edit        Ders düzenleme formu
   course/new              Yeni ders
 src/
@@ -58,7 +60,9 @@ src/
     numbers/              parseNumber (virgül kabul), formatNumber (virgülle yaz), yüzde aralığı tek kaynak (isPercent)
     errors/               errorMessage
     backup/               Yedek biçimi: build, parse/doğrulama, sürüm migrate, dosya adı, boyut sınırı, "son yedek" metni
-    grading/              Not hesabı (Faz 2): ağırlıklı ortalama, yuvarlama, durum, hedef, kind doğrulaması
+    grading/              Not hesabı (Faz 2): ağırlıklı ortalama, yuvarlama, durum, hedef, kind doğrulaması; arayüz kuralları:
+                          componentRules (açık türler, silme kaskadı, not girdisi), componentForm (ad önerisi, form doğrulama),
+                          warningMessages (tüm GradeWarningCode → Türkçe), resultText (durum/ortalama/"en az X" metinleri)
     attendance/
     pomodoro/
   data/
@@ -67,7 +71,7 @@ src/
     migrations/
     repositories/         Arayüzler + SQLite implementasyonu
     backup/               Dışa/içe aktarma (merge/restore), otomatik yedek, son yedek zamanı (meta), BackupService
-  features/<modül>/       Hook'lar, modüle özel bileşenler (courses, backup)
+  features/<modül>/       Hook'lar, modüle özel bileşenler (courses, backup, grading)
   features/shared/        Özellikler arası ortak kod: RepositoryProvider, useUnsavedChangesGuard, testUtils/mockExpoRouter
   ui/                     Ortak bileşenler (Button, TextField, ActionFooter: sabit alt çubuk), useResponsiveLayout,
                           useBottomInset, useScrollIntoView (+ saf scrollTargetY: odaktaki alan klavyenin üstünde)
@@ -77,7 +81,7 @@ fixtures/backups/         Altın yedek dosyaları (v<N>.json), değiştirilmez
 
 ## Katman Kuralları
 - `app` → `features` → `core` / `data`. `core` bağımsızdır.
-- **Özellikler birbirine bağlanmaz** (`features/courses` ↔ `features/backup`); ortak kod `features/shared`'dadır. ESLint `no-restricted-imports` ile zorunlu kılınır.
+- **Özellikler birbirine bağlanmaz** (`features/courses` ↔ `features/backup` ↔ `features/grading`; ders detayına içerik `children` ile `app/` rotasında verilir); ortak kod `features/shared`'dadır. ESLint `no-restricted-imports` ile zorunlu kılınır.
 - Repository arayüzü sayesinde depolama (SQLite → web/bulut) tek katmanda değiştirilebilir.
 - `core`, `src/types` altındaki **salt tip** tanımlarını import edebilir (çalışma zamanı kodu yok); başka hiçbir katmanı edemez.
 - Transaction gereken işlemler `runInTransaction(db, async (tx) => …)` kullanır ve repository'leri/SQL'i `tx` üzerinden çağırır. İç içe çağrı `SAVEPOINT` olur.
@@ -101,6 +105,8 @@ fixtures/backups/         Altın yedek dosyaları (v<N>.json), değiştirilmez
 **Durum:** Geçti / Kaldı / Henüz belli değil (girilmemiş bileşen varken). Girilmemiş bileşen varken "mevcut ortalama" yalnızca girilmiş bileşenlerin ağırlıklı ortalamasıdır (girilen ağırlığa bölünür).
 
 **"En az kaç almalısın":** doğrudan `passingGrade` üzerinden hesaplanır (yuvarlama payı düşülmez) ve `finalMinGrade` varsa `max(hedef, finalMinGrade)` alınır. Final dışındaki girilmemiş bileşenler hedef hesabında `0` varsayılır ve "Girilmemiş diğer bileşenler 0 varsayıldı" uyarısı gösterilir. Final girilmiş ve ders kalınmışsa "Bütünlemeden en az X almalısın" da gösterilir. **Hedef > 100** ise aktif sınava göre "Finalden/Bütünlemeden 100 alsan bile geçemezsin"; **hedef ≤ 0** ise varsa `finalMinGrade` gösterilir, baraj yoksa "Geçme notunu şimdiden garantiledin" yazılır.
+
+**Arayüz (Adım 5):** Tür seçimi yalnızca eklerken; `final` derste varsa, `makeup` ise final yoksa ya da bütünleme zaten varsa kapalıdır (`availableKinds`). Düzenlemede tür yalnızca etiket. `makeup` için ağırlık alanı gizlidir, 0 kaydedilir. Not alanı boş = `null`, `0` = sıfır not; ondalık virgül kabul. Tür değişince ad yalnızca boşsa ya da önceki otomatik öneriyse ("Final"/"Bütünleme") güncellenir. Silme onayı, son `final` silinirken aktif `makeup` varsa bağlı bütünlemenin de silineceğini yazar (`deleteCascadesToMakeup`, repository kaskadıyla aynı koşul). `GUARANTEED` yalnızca baraj yokken çıkar (`target.ts`: baraj varsa hedef en az baraj notudur ve normal "en az X" satırı yazılır); `UNREACHABLE` hedefinde sayı yazılmaz, uyarı gösterilir.
 
 **Ağırlık toplamı ≠ 100:** sessizce normalize edilmez; uyarı gösterilir ve hedef hesabı devre dışı kalır.
 

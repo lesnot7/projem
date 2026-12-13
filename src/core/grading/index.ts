@@ -19,3 +19,16 @@ export { availableKinds, deleteCascadesToMakeup, parseScoreInput } from './compo
 export type { ScoreInput } from './componentRules';
 export { averageText, statusLabel, targetLines } from './resultText';
 export { warningMessage } from './warningMessages';
+export {
+  hasWeightField,
+  nextNameOnKindChange,
+  suggestedName,
+  validateComponentForm,
+} from './componentForm';
+export type {
+  ComponentFormErrors,
+  ComponentFormField,
+  ComponentFormInput,
+  ComponentFormResult,
+  ComponentFormValues,
+} from './componentForm';
