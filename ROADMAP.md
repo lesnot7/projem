@@ -38,7 +38,7 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
   "her eski sürüm için yedek migrate adımı var" testi
 - [x] 10. Ortak parçaları taşı: `RepositoryProvider`, `useUnsavedChangesGuard`, `errorMessage`, `parseNumber`;
   yüzde aralığı kuralı tek kaynak (`core`); virgüllü `formatNumber`; tablette tek kalan son kart düzeltmesi; `.gitattributes`
-- [ ] 11. Faz 2 hazırlığı (kod yok, karar): "ders detayı" ekranı ve `(tabs)` yapısı; "Final" bileşeni için alan
+- [x] 11. Faz 2 hazırlığı (kod yok, karar; kararlar `ARCHITECTURE.md` "Not Hesabı Kuralları" ve aşağıdaki Faz 2 örneklerinde): "ders detayı" ekranı ve `(tabs)` yapısı; "Final" bileşeni için alan
   (`isFinal`/`kind`, ilk gerçek migration + yedek migrate adımı); kullanıcıdan gerçek hesap örnekleri
   (ağırlık, not, baraj, yuvarlama, bütünleme kapsamı)
 
@@ -58,11 +58,26 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
-- [ ] `core/grading`: ağırlıklı ortalama, baraj, "finalden kaç almalıyım"
-- [ ] Birim testler
-- [ ] Ekran (ders başına bileşenler ve ağırlıklar)
+Kurallar: `ARCHITECTURE.md` → "Not Hesabı Kuralları".
+- [ ] 1. Migration 0002: `grade_components.kind` (`regular|final|makeup`, NOT NULL DEFAULT `regular`), `core/backup/migrate.ts` `from: 1` adımı
+  (ad `toLocaleLowerCase('tr-TR').trim() === 'final'` → `final`), `fixtures/backups/v2.json`, rowSpecs/columns, testler
+- [ ] 2. `core/grading`: kind doğrulaması (≤1 final, ≤1 makeup, makeup için final şart), ağırlıklı ortalama, yuvarlama, durum,
+  hedef, uyarılar; aşağıdaki üç örnek birebir birim test
+- [ ] 3. Repository: `kind` alanı, kural ihlalinde açık hata
+- [ ] 4. Gezinti: `(tabs)` = Dersler | Pomodoro | Ayarlar; `course/[id]` ders detayı; `course/[id]/edit` düzenleme
+- [ ] 5. Not bileşenleri ekranı + sonuç özeti (ortalama, durum, "en az X", uyarılar)
 
-**Kabul:** Bilinen örneklerde testler geçer; ekran sonucu doğru gösterir.
+**Kabul:** Aşağıdaki örneklerde testler geçer; ekran sonucu doğru gösterir.
+
+### Kabul örnekleri (geçme 60, final alt sınırı 50)
+1. **Veri Yapıları** — Vize %40 = 55; Final %60; Bütünleme (Final ağırlığını alır).
+   - Final boş: mevcut ortalama 55, "Henüz belli değil", "Finalden en az 63,33" (`(60−22)/0,60`).
+   - Final = 40: ortalama 46, "Kaldı", "Bütünlemeden en az 63,33".
+   - Bütünleme = 70: ortalama 64 (`55·0,40 + 70·0,60`), "Geçti".
+2. **Algoritma Analizi** — Vize %40 = 90; Final %60 = 45; bütünleme yok. Ortalama 63, ancak Final 45 < 50: "Kaldı", baraj uyarısı.
+3. **Veritabanı Sistemleri** — Vize %30 = 65; Ödev %10; Final %60 = 50.
+   - Ödev boş: girilen ağırlık (%90) üzerinden mevcut ortalama 55 (`49,5/0,90`), "Henüz belli değil".
+   - Ödev = 100: ham ortalama 59,5 → 60 ≥ 60 ve Final 50 ≥ 50: "Geçti".
 
 ## Faz 3 — Devamsızlık Takipçisi
 - [ ] `core/attendance`: teori/uygulama limiti, kalan hak, uyarı eşiği

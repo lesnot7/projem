@@ -6,7 +6,7 @@ Tüm tablolarda: `id` (UUID), `updatedAt`, `deletedAt` (soft delete). `createdAt
 | Tablo | Alanlar |
 |---|---|
 | `courses` | name, term, weeklyHours, theoryHours, practiceHours, absenceLimitPercent, passingGrade, finalMinGrade |
-| `grade_components` | courseId→courses, name (Vize/Final/Ödev), weight, score (nullable) |
+| `grade_components` | courseId→courses, name (Vize/Final/Ödev), weight, score (nullable), **kind** (`regular`\|`final`\|`makeup`, NOT NULL DEFAULT `regular`; migration 0002, Faz 2) |
 | `absences` | courseId→courses, date, hours, type (theory/practice), note |
 | `focus_sessions` | courseId→courses (nullable), startedAt, plannedEndAt, completedAt (nullable), durationMin, type (work/break) |
 | `settings` | key, value (pomodoro süreleri vb.) |
@@ -48,14 +48,17 @@ UUID + `updatedAt` + `deletedAt` sayesinde Supabase senkronizasyonu sonradan şe
 ## Klasör Ağacı
 ```
 app/                      Expo Router
-  (tabs)/                 courses, calculator, absences, focus, settings
+  (tabs)/                 Dersler | Pomodoro | Ayarlar (yedekleme Ayarlar'da)
+  course/[id]             Ders detayı: sonuç özeti, Notlar, (Faz 3) Devamsızlık
+  course/[id]/edit        Ders düzenleme formu
+  course/new              Yeni ders
 src/
   core/                   Saf TS iş mantığı + testleri
     courses/              Ders doğrulama (validateCourse)
     numbers/              parseNumber (virgül kabul), formatNumber (virgülle yaz), yüzde aralığı tek kaynak (isPercent)
     errors/               errorMessage
     backup/               Yedek biçimi: build, parse/doğrulama, sürüm migrate, dosya adı, boyut sınırı, "son yedek" metni
-    grading/
+    grading/              Not hesabı (Faz 2): ağırlıklı ortalama, yuvarlama, durum, hedef, kind doğrulaması
     attendance/
     pomodoro/
   data/
@@ -79,6 +82,23 @@ fixtures/backups/         Altın yedek dosyaları (v<N>.json), değiştirilmez
 - `core`, `src/types` altındaki **salt tip** tanımlarını import edebilir (çalışma zamanı kodu yok); başka hiçbir katmanı edemez.
 - Transaction gereken işlemler `runInTransaction(db, async (tx) => …)` kullanır ve repository'leri/SQL'i `tx` üzerinden çağırır. İç içe çağrı `SAVEPOINT` olur.
 - Hook ve ekranlar SQL görmez: yedekleme gibi çok tablolu işler `data` katmanındaki bir servis arayüzü (`BackupService`) üzerinden yapılır.
+
+## Not Hesabı Kuralları (Faz 2, V1 — sabit)
+Örnekler ve kabul testleri `ROADMAP.md` Faz 2'dedir.
+
+**Bileşen türü (`kind`):** `regular` | `final` | `makeup` (bütünleme). Derste en fazla 1 `final` ve 1 `makeup` olur; `makeup` eklemek için derste `final` bulunmalıdır. `makeup` ayrı ağırlık taşımaz (saklanan `weight` 0'dır, ağırlık toplamı kontrolüne katılmaz); girilmişse hesapta ve baraj kontrolünde `final`'in yerine geçer ve onun ağırlığını devralır. Ayrı baraj veya not tavanı yoktur. Bileşen başına tek not girilir (çoklu ödev/quiz ise kullanıcı ortalamasını girer). Not `null` = girilmedi, `0` = sıfır not; üçüncü durum (muaf/katılmadı) yoktur.
+
+**Ortalama ve yuvarlama:** ara işlemlerde yuvarlama yoktur. Nihai ağırlıklı ortalama tam sayıya **yarımdan yukarı** yuvarlanır (59,5 → 60; 59,49 → 59) ve `passingGrade` ile bu yuvarlanmış değer karşılaştırılır. Baraj karşılaştırması yuvarlanmamış etkin final notuyla yapılır. Derse özel yuvarlama V2'dir.
+
+**Geçme koşulu:** `yuvarlanmışOrtalama >= passingGrade` **ve** (varsa) `etkinFinalNotu >= finalMinGrade`. Etkin final = girilmişse `makeup`, değilse `final`. Bütünleme aynı barajı kullanır (yeni sütun yok).
+
+**Durum:** Geçti / Kaldı / Henüz belli değil (girilmemiş bileşen varken). Girilmemiş bileşen varken "mevcut ortalama" yalnızca girilmiş bileşenlerin ağırlıklı ortalamasıdır (girilen ağırlığa bölünür).
+
+**"En az kaç almalısın":** doğrudan `passingGrade` üzerinden hesaplanır (yuvarlama payı düşülmez) ve `finalMinGrade` varsa `max(hedef, finalMinGrade)` alınır. Final dışındaki girilmemiş bileşenler hedef hesabında `0` varsayılır ve "Girilmemiş diğer bileşenler 0 varsayıldı" uyarısı gösterilir. Final girilmiş ve ders kalınmışsa "Bütünlemeden en az X almalısın" da gösterilir.
+
+**Ağırlık toplamı ≠ 100:** sessizce normalize edilmez; uyarı gösterilir ve hedef hesabı devre dışı kalır.
+
+**Kapsam dışı:** devamsızlık/muafiyet (Faz 3), harf notu ve AGNO (V2).
 
 ## Pomodoro
 Başlangıçta `plannedEndAt` kaydedilir; kalan süre `plannedEndAt - now` ile hesaplanır. Arka plana geçişte sayaç kaymaz; bitişte yerel bildirim tetiklenir.
