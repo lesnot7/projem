@@ -81,10 +81,20 @@ export interface SettingsRepository {
   softDelete(key: string): Promise<void>;
 }
 
+/** Cihaza özgü, yedeğe girmeyen anahtar/değer deposu (`meta`): ör. çalışan pomodoro sayacı. */
+export interface MetaRepository {
+  /** Yoksa veya temizlenmişse `null`. */
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<void>;
+  /** Değeri temizler (fiziksel DELETE yok). */
+  clear(key: string): Promise<void>;
+}
+
 export interface Repositories {
   courses: CourseRepository;
   gradeComponents: GradeComponentRepository;
   absences: AbsenceRepository;
   focusSessions: FocusSessionRepository;
   settings: SettingsRepository;
+  meta: MetaRepository;
 }

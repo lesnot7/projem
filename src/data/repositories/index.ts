@@ -4,6 +4,7 @@ import { SqliteAbsenceRepository } from './sqliteAbsenceRepository';
 import { SqliteCourseRepository } from './sqliteCourseRepository';
 import { SqliteFocusSessionRepository } from './sqliteFocusSessionRepository';
 import { SqliteGradeComponentRepository } from './sqliteGradeComponentRepository';
+import { SqliteMetaRepository } from './sqliteMetaRepository';
 import { SqliteSettingsRepository } from './sqliteSettingsRepository';
 import type { Repositories, RepositoryDeps } from './types';
 
@@ -18,6 +19,7 @@ export function createRepositories(
     absences: new SqliteAbsenceRepository(db, deps),
     focusSessions: new SqliteFocusSessionRepository(db, deps),
     settings: new SqliteSettingsRepository(db, deps),
+    meta: new SqliteMetaRepository(db),
   };
 }
 
@@ -27,6 +29,7 @@ export type {
   CourseRepository,
   FocusSessionRepository,
   GradeComponentRepository,
+  MetaRepository,
   ListOptions,
   Repositories,
   RepositoryDeps,

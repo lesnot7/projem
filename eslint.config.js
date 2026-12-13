@@ -29,27 +29,40 @@ module.exports = [
     },
   },
   {
-    // Özellikler birbirine bağlanamaz; ortak kod src/features/shared altındadır.
     files: ['src/features/courses/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [...crossFeature('backup'), ...crossFeature('grading')] }] },
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('backup'), ...crossFeature('grading'), ...crossFeature('attendance'), ...crossFeature('pomodoro')] }],
+    },
   },
   {
     files: ['src/features/backup/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('grading')] }] },
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('grading'), ...crossFeature('attendance'), ...crossFeature('pomodoro')] }],
+    },
   },
   {
     files: ['src/features/grading/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup')] }],
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup'), ...crossFeature('attendance'), ...crossFeature('pomodoro')] }],
     },
   },
   {
+    files: ['src/features/attendance/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup'), ...crossFeature('grading'), ...crossFeature('pomodoro')] }],
+    },
+  },
+  {
+    files: ['src/features/pomodoro/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup'), ...crossFeature('grading'), ...crossFeature('attendance')] }],
+    },
+  },
+  {
+    // Özellikler birbirine bağlanamaz; ortak kod src/features/shared altındadır.
     files: ['src/features/shared/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        { patterns: [...crossFeature('courses'), ...crossFeature('backup'), ...crossFeature('grading')] },
-      ],
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup'), ...crossFeature('grading'), ...crossFeature('attendance'), ...crossFeature('pomodoro')] }],
     },
   },
 ];
