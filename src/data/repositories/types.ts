@@ -1,3 +1,4 @@
+import { componentErrorMessage, type ComponentRuleCode } from '@/core/grading';
 import type {
   Absence,
   BaseEntity,
@@ -26,6 +27,14 @@ export class NotFoundError extends Error {
   constructor(table: string, id: string) {
     super(`${table}: kayıt bulunamadı (${id})`);
     this.name = 'NotFoundError';
+  }
+}
+
+/** Not bileşeni kuralı ihlali: `code` ekranın karar vermesi, `message` kullanıcıya gösterim içindir. */
+export class ComponentRuleError extends Error {
+  constructor(readonly code: ComponentRuleCode) {
+    super(componentErrorMessage(code));
+    this.name = 'ComponentRuleError';
   }
 }
 

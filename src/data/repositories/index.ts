@@ -21,7 +21,7 @@ export function createRepositories(
   };
 }
 
-export { NotFoundError } from './types';
+export { ComponentRuleError, NotFoundError } from './types';
 export type {
   AbsenceRepository,
   CourseRepository,
