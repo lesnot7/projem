@@ -31,16 +31,25 @@ module.exports = [
   {
     // Özellikler birbirine bağlanamaz; ortak kod src/features/shared altındadır.
     files: ['src/features/courses/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: crossFeature('backup') }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [...crossFeature('backup'), ...crossFeature('grading')] }] },
   },
   {
     files: ['src/features/backup/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: crossFeature('courses') }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('grading')] }] },
+  },
+  {
+    files: ['src/features/grading/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup')] }],
+    },
   },
   {
     files: ['src/features/shared/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [...crossFeature('courses'), ...crossFeature('backup')] }],
+      'no-restricted-imports': [
+        'error',
+        { patterns: [...crossFeature('courses'), ...crossFeature('backup'), ...crossFeature('grading')] },
+      ],
     },
   },
 ];
