@@ -161,7 +161,7 @@ describe('importBackup: birleştirme (updatedAt kazanır, fiziksel silme yok)', 
     const extra = cloneBackup(backup);
     extra.data.gradeComponents.push({
       id: 'yeni-bilesen', createdAt: LATER, updatedAt: LATER, deletedAt: null,
-      courseId: physics.id, name: 'Quiz', weight: 10, score: null,
+      courseId: physics.id, name: 'Quiz', weight: 10, score: null, kind: 'regular',
     });
     await importBackup(target, extra, deps);
     const row = await target.getFirstAsync<{ deletedAt: string | null }>("SELECT deletedAt FROM grade_components WHERE id = 'yeni-bilesen'", []);
@@ -316,7 +316,7 @@ describe('importBackup: "yedeğin haline döndür" (restore)', () => {
     const extra = cloneBackup(backup);
     extra.data.gradeComponents.push({
       id: 'yeni-bilesen', createdAt: LATER, updatedAt: LATER, deletedAt: null,
-      courseId: physics.id, name: 'Quiz', weight: 10, score: null,
+      courseId: physics.id, name: 'Quiz', weight: 10, score: null, kind: 'regular',
     });
     await importBackup(target, extra, deps, 'restore');
     const row = await target.getFirstAsync<{ deletedAt: string | null }>("SELECT deletedAt FROM grade_components WHERE id = 'yeni-bilesen'", []);

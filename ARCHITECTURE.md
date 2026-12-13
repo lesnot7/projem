@@ -6,7 +6,7 @@ Tüm tablolarda: `id` (UUID), `updatedAt`, `deletedAt` (soft delete). `createdAt
 | Tablo | Alanlar |
 |---|---|
 | `courses` | name, term, weeklyHours, theoryHours, practiceHours, absenceLimitPercent, passingGrade, finalMinGrade |
-| `grade_components` | courseId→courses, name (Vize/Final/Ödev), weight, score (nullable), **kind** (`regular`\|`final`\|`makeup`, NOT NULL DEFAULT `regular`; migration 0002, Faz 2) |
+| `grade_components` | courseId→courses, name (Vize/Final/Ödev), weight, score (nullable), **kind** (`regular`\|`final`\|`makeup`, NOT NULL DEFAULT `regular`, CHECK; migration 0002) |
 | `absences` | courseId→courses, date, hours, type (theory/practice), note |
 | `focus_sessions` | courseId→courses (nullable), startedAt, plannedEndAt, completedAt (nullable), durationMin, type (work/break) |
 | `settings` | key, value (pomodoro süreleri vb.) |
@@ -17,7 +17,7 @@ Tüm tablolarda: `id` (UUID), `updatedAt`, `deletedAt` (soft delete). `createdAt
 ## JSON Yedek Formatı
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportedAt": "ISO-8601 (UTC, milisaniyeli, Z)",
   "appVersion": "x.y.z",
   "data": {
@@ -88,13 +88,17 @@ fixtures/backups/         Altın yedek dosyaları (v<N>.json), değiştirilmez
 
 **Bileşen türü (`kind`):** `regular` | `final` | `makeup` (bütünleme). Derste en fazla 1 `final` ve 1 `makeup` olur; `makeup` eklemek için derste `final` bulunmalıdır. `makeup` ayrı ağırlık taşımaz (saklanan `weight` 0'dır, ağırlık toplamı kontrolüne katılmaz); girilmişse hesapta ve baraj kontrolünde `final`'in yerine geçer ve onun ağırlığını devralır. Ayrı baraj veya not tavanı yoktur. Bileşen başına tek not girilir (çoklu ödev/quiz ise kullanıcı ortalamasını girer). Not `null` = girilmedi, `0` = sıfır not; üçüncü durum (muaf/katılmadı) yoktur.
 
-**Ortalama ve yuvarlama:** ara işlemlerde yuvarlama yoktur. Nihai ağırlıklı ortalama tam sayıya **yarımdan yukarı** yuvarlanır (59,5 → 60; 59,49 → 59) ve `passingGrade` ile bu yuvarlanmış değer karşılaştırılır. Baraj karşılaştırması yuvarlanmamış etkin final notuyla yapılır. Derse özel yuvarlama V2'dir.
+**`kind` yaşam döngüsü:** `kind` oluşturulurken verilir ve **değiştirilemez** (repository `update` reddeder); yanlışsa bileşen silinip yeniden eklenir. `Final` silinirken bağlı `makeup` da aynı işlemde soft-delete edilir (onay penceresi bunu belirtir). "En fazla 1 final / 1 makeup" kuralı form ve `core` doğrulamasındadır, **veritabanında benzersiz indeks yoktur**: iki cihazda eklenen ikinci `final`, `merge` içe aktarmasını hataya düşürmesin diye. Yine de birden fazla `final`/`makeup` gelirse hesap en son güncellenen satırı kullanır ve uyarı gösterir. `makeup` girilmişse `final`'den düşük olsa bile her koşulda yerine geçer.
+
+**Eski veriden `kind` çıkarımı:** migration 0002 ve yedek v1→v2 adımı, adı "Final" olan bileşeni `final`, diğerlerini `regular` yapar (`core/grading/kind.isFinalName`: büyük/küçük harf, baştaki/sondaki boşluk önemsiz; Türkçe İ/ı/I harfleri `i` sayılır; `toLocaleLowerCase('tr-TR')` motora bağlı olduğundan kullanılmaz). Migration `updatedAt`'i değiştirmez (çıkarım, kullanıcı düzenlemesi değildir). Aynı derste birden çok "Final" adlı satır varsa hepsi `final` olur.
+
+**Ortalama ve yuvarlama:** ara işlemlerde yuvarlama yoktur. Nihai ağırlıklı ortalama tam sayıya **yarımdan yukarı** yuvarlanır (59,5 → 60; 59,49 → 59) ve `passingGrade` ile bu yuvarlanmış değer karşılaştırılır. Kayan nokta hatası sınırı bozmasın diye ham ortalama önce 9 ondalığa yuvarlanır. Baraj karşılaştırması yuvarlanmamış etkin final notuyla yapılır. Derse özel yuvarlama V2'dir.
 
 **Geçme koşulu:** `yuvarlanmışOrtalama >= passingGrade` **ve** (varsa) `etkinFinalNotu >= finalMinGrade`. Etkin final = girilmişse `makeup`, değilse `final`. Bütünleme aynı barajı kullanır (yeni sütun yok).
 
 **Durum:** Geçti / Kaldı / Henüz belli değil (girilmemiş bileşen varken). Girilmemiş bileşen varken "mevcut ortalama" yalnızca girilmiş bileşenlerin ağırlıklı ortalamasıdır (girilen ağırlığa bölünür).
 
-**"En az kaç almalısın":** doğrudan `passingGrade` üzerinden hesaplanır (yuvarlama payı düşülmez) ve `finalMinGrade` varsa `max(hedef, finalMinGrade)` alınır. Final dışındaki girilmemiş bileşenler hedef hesabında `0` varsayılır ve "Girilmemiş diğer bileşenler 0 varsayıldı" uyarısı gösterilir. Final girilmiş ve ders kalınmışsa "Bütünlemeden en az X almalısın" da gösterilir.
+**"En az kaç almalısın":** doğrudan `passingGrade` üzerinden hesaplanır (yuvarlama payı düşülmez) ve `finalMinGrade` varsa `max(hedef, finalMinGrade)` alınır. Final dışındaki girilmemiş bileşenler hedef hesabında `0` varsayılır ve "Girilmemiş diğer bileşenler 0 varsayıldı" uyarısı gösterilir. Final girilmiş ve ders kalınmışsa "Bütünlemeden en az X almalısın" da gösterilir. **Hedef > 100** ise aktif sınava göre "Finalden/Bütünlemeden 100 alsan bile geçemezsin"; **hedef ≤ 0** ise varsa `finalMinGrade` gösterilir, baraj yoksa "Geçme notunu şimdiden garantiledin" yazılır.
 
 **Ağırlık toplamı ≠ 100:** sessizce normalize edilmez; uyarı gösterilir ve hedef hesabı devre dışı kalır.
 

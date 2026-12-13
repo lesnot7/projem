@@ -25,12 +25,12 @@ class BetterSqliteExecutor implements SqlExecutor {
   }
 }
 
-/** Gerçek migration'larla hazırlanmış, bellek içi yeni bir veritabanı. */
-export async function createTestDb(): Promise<SqlExecutor> {
+/** Gerçek migration'larla hazırlanmış, bellek içi yeni bir veritabanı (`upTo`: yalnızca ilk N migration, yükseltme testleri için). */
+export async function createTestDb(upTo: number = migrations.length): Promise<SqlExecutor> {
   const raw = new Database(':memory:');
   raw.pragma('foreign_keys = ON');
   const db = new BetterSqliteExecutor(raw);
-  await runMigrations(db, migrations);
+  await runMigrations(db, migrations.slice(0, upTo));
   return db;
 }
 

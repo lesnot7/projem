@@ -1,11 +1,26 @@
 import { errorMessage } from '../errors/errorMessage';
+import { isFinalName } from '../grading/kind';
 import type { BackupMigration } from './types';
 
 /**
  * Eski sürüm yedekleri güncel sürüme taşıyan adımlar. Şema değişikliğiyle (yeni migration +
  * schemaVersion artışı) birlikte buraya `{ from: N, migrate }` eklenir.
  */
-export const BACKUP_MIGRATIONS: readonly BackupMigration[] = [];
+/** v1 → v2: her not bileşenine `kind` ekler (adı "Final" olan `final`, diğerleri `regular`). Bozuk biçime dokunmaz; satır doğrulaması reddeder. */
+function addComponentKind(raw: Record<string, unknown>): Record<string, unknown> {
+  const data = raw.data;
+  if (typeof data !== 'object' || data === null || !Array.isArray((data as Record<string, unknown>).gradeComponents)) {
+    return raw;
+  }
+  const rows = (data as { gradeComponents: unknown[] }).gradeComponents.map((row) =>
+    typeof row === 'object' && row !== null && !Array.isArray(row)
+      ? { ...row, kind: isFinalName(String((row as Record<string, unknown>).name)) ? 'final' : 'regular' }
+      : row,
+  );
+  return { ...raw, data: { ...data, gradeComponents: rows } };
+}
+
+export const BACKUP_MIGRATIONS: readonly BackupMigration[] = [{ from: 1, migrate: addComponentKind }];
 
 export type MigrateResult =
   | { ok: true; value: Record<string, unknown> }

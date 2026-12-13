@@ -16,11 +16,16 @@ export interface Course extends BaseEntity {
   finalMinGrade: number | null;
 }
 
+/** `makeup` = bütünleme: girilmişse `final`'in yerine geçer; ayrı ağırlık taşımaz (weight 0). */
+export type ComponentKind = 'regular' | 'final' | 'makeup';
+
 export interface GradeComponent extends BaseEntity {
   courseId: string;
   name: string;
   weight: number;
   score: number | null;
+  /** Oluşturulduktan sonra değişmez. */
+  kind: ComponentKind;
 }
 
 export type AbsenceType = 'theory' | 'practice';

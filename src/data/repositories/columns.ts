@@ -10,7 +10,7 @@ export const COURSE_COLUMNS = [
   'finalMinGrade',
 ] as const;
 
-export const GRADE_COMPONENT_COLUMNS = ['courseId', 'name', 'weight', 'score'] as const;
+export const GRADE_COMPONENT_COLUMNS = ['courseId', 'name', 'weight', 'score', 'kind'] as const;
 
 export const ABSENCE_COLUMNS = ['courseId', 'date', 'hours', 'type', 'note'] as const;
 

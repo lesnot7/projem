@@ -45,7 +45,8 @@ export async function seededDb(prefix = 'id') {
   const physics = await repos.courses.create({ ...course, name: 'Fizik', term: null, finalMinGrade: 40 });
   deps.tick();
   await repos.gradeComponents.create({ courseId: math.id, name: 'Vize', weight: 40, score: null });
-  await repos.gradeComponents.create({ courseId: physics.id, name: 'Final', weight: 60, score: 72.5 });
+  await repos.gradeComponents.create({ courseId: physics.id, name: 'Final', weight: 60, score: 72.5, kind: 'final' });
+  await repos.gradeComponents.create({ courseId: physics.id, name: 'Bütünleme', weight: 0, score: 80, kind: 'makeup' });
   await repos.absences.create({ courseId: math.id, date: '2026-03-05T08:00:00.000Z', hours: 2, type: 'theory', note: null });
   await repos.absences.create({ courseId: physics.id, date: '2026-03-06T08:00:00.000Z', hours: 1, type: 'practice', note: 'Rapor' });
   await repos.focusSessions.create({

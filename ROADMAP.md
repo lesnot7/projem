@@ -54,12 +54,13 @@ Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
 - [ ] Dayanıklılık: çift dokunuş, paylaşım açıkken arka plana alma, döndürme
 - [x] Yedeğin haline döndür: silinen ders geri gelir, yedekte olmayan ders gizlenir; Android Alert üç düğmesi doğru sırada
 - [ ] Girdi koruması: çok büyük dosya (video) seçilince okunmadan hata verir; işlem sürerken geri tuşu/başlık oku/jest çıkışı engeller; TalkBack durum mesajlarını tek kez okur (hata mesajında çift okuma var mı)
+- [ ] Veritabanı yükseltme: v1 veritabanıyla (dolu veri) açılınca veri kaybı yok, `Final` adlı bileşenler `final`, diğerleri `regular` (ilk gerçek `ALTER TABLE`; Expo Go'da eski sürümden güncelle)
 - [ ] Sayı gösterimi ve tablet: ders kartında ve formda ondalık virgül (`4,5`); tablette 3 dersle son kart yarım genişlikte kalır
 - [x] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
 Kurallar: `ARCHITECTURE.md` → "Not Hesabı Kuralları".
-- [ ] 1. Migration 0002: `grade_components.kind` (`regular|final|makeup`, NOT NULL DEFAULT `regular`), `core/backup/migrate.ts` `from: 1` adımı
+- [x] 1. Migration 0002: `grade_components.kind` (`regular|final|makeup`, NOT NULL DEFAULT `regular`), `core/backup/migrate.ts` `from: 1` adımı
   (ad `toLocaleLowerCase('tr-TR').trim() === 'final'` → `final`), `fixtures/backups/v2.json`, rowSpecs/columns, testler
 - [ ] 2. `core/grading`: kind doğrulaması (≤1 final, ≤1 makeup, makeup için final şart), ağırlıklı ortalama, yuvarlama, durum,
   hedef, uyarılar; aşağıdaki üç örnek birebir birim test

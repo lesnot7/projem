@@ -1,3 +1,4 @@
+import { COMPONENT_KINDS } from '../grading/kind';
 import { isFiniteNumber, isPercent } from '../numbers/ranges';
 import type { BackupData } from './types';
 
@@ -59,6 +60,7 @@ export const ROW_SPECS: Record<keyof BackupData, Record<string, FieldCheck>> = {
     name: nonEmpty,
     weight: percent,
     score: nullable(percent),
+    kind: oneOf(...COMPONENT_KINDS),
   },
   absences: {
     ...base,

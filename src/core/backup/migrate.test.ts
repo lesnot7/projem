@@ -9,8 +9,8 @@ const addStep = (from: number, tag: string) => ({
 });
 
 describe('migrateBackup', () => {
-  it('kayıtlı adım yokken (tek sürüm) aynı sürümde dosyayı değiştirmez', () => {
-    expect(BACKUP_MIGRATIONS).toEqual([]);
+  it('aynı sürümde dosyayı değiştirmez; kayıtlı adım v1 → v2 içindir', () => {
+    expect(BACKUP_MIGRATIONS.map((m) => m.from)).toEqual([1]);
     const raw = { schemaVersion: 1, a: 1 };
     expect(migrateBackup(raw, 1, 1)).toEqual({ ok: true, value: raw });
   });
@@ -57,5 +57,44 @@ describe('buildBackup / serializeBackup', () => {
     const text = serializeBackup(file);
     expect(text).toContain('\n  "schemaVersion": 1'); // okunabilir girinti
     expect(parseBackup(text, { supportedVersion: 1 })).toEqual({ ok: true, backup: makeFile() });
+  });
+});
+
+describe('BACKUP_MIGRATIONS: v1 → v2 (kind)', () => {
+  const v1 = (rows: unknown[]) => ({ schemaVersion: 1, data: { courses: [], gradeComponents: rows } });
+  const run = (raw: Record<string, unknown>) => migrateBackup(raw, 1, 2);
+
+  it('Final adlı bileşene final, diğerlerine regular ekler; diğer alanları korur', () => {
+    const r = run(v1([{ id: 'a', name: 'Vize' }, { id: 'b', name: ' FİNAL ' }, { id: 'c', name: 'Final Sınavı' }]));
+    expect(r).toEqual({
+      ok: true,
+      value: {
+        schemaVersion: 2,
+        data: {
+          courses: [],
+          gradeComponents: [
+            { id: 'a', name: 'Vize', kind: 'regular' },
+            { id: 'b', name: ' FİNAL ', kind: 'final' },
+            { id: 'c', name: 'Final Sınavı', kind: 'regular' },
+          ],
+        },
+      },
+    });
+  });
+
+  it('girdi nesnesini değiştirmez', () => {
+    const raw = v1([{ id: 'a', name: 'Final' }]);
+    const copy = JSON.parse(JSON.stringify(raw));
+    run(raw);
+    expect(raw).toEqual(copy);
+  });
+
+  it('bozuk biçime dokunmaz (satır doğrulaması reddeder), fırlatmaz', () => {
+    expect(run({ schemaVersion: 1 })).toEqual({ ok: true, value: { schemaVersion: 2 } });
+    expect(run({ schemaVersion: 1, data: { gradeComponents: 'x' } })).toEqual({
+      ok: true, value: { schemaVersion: 2, data: { gradeComponents: 'x' } },
+    });
+    const r = run(v1([null, 5, [], { name: 7 }]));
+    expect(r.ok && (r.value.data as { gradeComponents: unknown[] }).gradeComponents).toEqual([null, 5, [], { name: 7, kind: 'regular' }]);
   });
 });

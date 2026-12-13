@@ -17,7 +17,7 @@ describe('exportBackup', () => {
     expect(file.data.courses.map((c) => c.name)).toEqual(['Matematik', 'Fizik']);
     const fizik = file.data.courses[1];
     expect(fizik.deletedAt).not.toBeNull();
-    expect(file.data.gradeComponents).toHaveLength(2);
+    expect(file.data.gradeComponents).toHaveLength(3);
     expect(file.data.gradeComponents.every((g) => g.courseId.length > 0 && g.id.length > 0)).toBe(true);
     expect(file.data.focusSessions.map((f) => f.courseId)).toContain(null);
     const settings = file.data.settings.map((s) => [s.key, s.deletedAt !== null]);

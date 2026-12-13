@@ -30,6 +30,12 @@ const range = Array.from({ length: LATEST_SCHEMA_VERSION }, (_, i) => i + 1);
   fs.writeFileSync(fileFor(LATEST_SCHEMA_VERSION), serializeBackup(await exportBackup(db, importDeps())));
 });
 
+/** Sürüm başına sabit içerik beklentisi (tablo sırası: courses, gradeComponents, absences, focusSessions, settings). */
+const EXPECTED: Record<number, { counts: number[]; kinds?: string[] }> = {
+  1: { counts: [2, 2, 2, 2, 2] }, // v1'de kind yok; güncel sürüme taşınınca çıkarılır
+  2: { counts: [2, 3, 2, 2, 2], kinds: ['regular', 'final', 'makeup'] },
+};
+
 describe('altın yedek dosyaları', () => {
   it.each(range)('v%i için altın dosya var (şema artınca yeni dosya zorunlu)', (version) => {
     expect(versions).toContain(version);
@@ -76,12 +82,15 @@ describe('altın yedek dosyaları', () => {
 
     it('içerik sabit beklentiyle eşleşir (alan sessizce düşmez)', () => {
       const d: BackupData = parse().data;
-      expect(BACKUP_TABLES.map(({ key }) => d[key].length)).toEqual([2, 2, 2, 2, 2]);
+      const expected = EXPECTED[version];
+      expect(expected).toBeDefined(); // yeni sürümün altın dosyası için beklenti tablosu zorunlu
+      expect(BACKUP_TABLES.map(({ key }) => d[key].length)).toEqual(expected.counts);
+      expect(d.gradeComponents.map((g) => g.kind)).toEqual(expected.kinds ?? ['regular', 'final']);
       expect(d.courses.map((c) => c.name)).toEqual(['Matematik', 'Fizik']);
       expect(d.courses[0]).toMatchObject({ term: '2026 Güz', weeklyHours: 4, finalMinGrade: null, deletedAt: null });
       expect(d.courses[1]).toMatchObject({ finalMinGrade: 40, passingGrade: 50 });
       expect(d.courses[1].deletedAt).not.toBeNull();
-      expect(d.gradeComponents.find((g) => g.name === 'Final')).toMatchObject({ weight: 60, score: 72.5 });
+      expect(d.gradeComponents.find((g) => g.name === 'Final')).toMatchObject({ weight: 60, score: 72.5, kind: 'final' });
       expect(d.absences.find((a) => a.note === 'Rapor')).toMatchObject({ hours: 1, type: 'practice' });
       expect(d.focusSessions.some((f) => f.courseId === null)).toBe(true);
       expect(d.settings.find((s) => s.key === 'pomodoro.workMin')?.value).toBe('25');

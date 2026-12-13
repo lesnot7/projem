@@ -18,8 +18,8 @@ export function makeData(): BackupData {
       },
     ],
     gradeComponents: [
-      { ...base, id: 'g1', courseId: 'c1', name: 'Vize', weight: 40, score: null },
-      { ...base, id: 'g2', courseId: 'c2', name: 'Final', weight: 60, score: 72.5 },
+      { ...base, id: 'g1', courseId: 'c1', name: 'Vize', weight: 40, score: null, kind: 'regular' },
+      { ...base, id: 'g2', courseId: 'c2', name: 'Final', weight: 60, score: 72.5, kind: 'final' },
     ],
     absences: [
       { ...base, id: 'a1', courseId: 'c1', date: T2, hours: 2, type: 'theory', note: null },

@@ -42,7 +42,13 @@ export interface Repository<T extends BaseEntity> {
 /** softDelete bağlı grade_components, absences ve focus_sessions kayıtlarına kaskad eder. */
 export type CourseRepository = Repository<Course>;
 
+/** Oluşturma girdisi: `kind` verilmezse `regular`. */
+export type NewGradeComponent = Omit<NewEntity<GradeComponent>, 'kind'> & {
+  kind?: GradeComponent['kind'];
+};
+
 export interface GradeComponentRepository extends Repository<GradeComponent> {
+  create(input: NewGradeComponent): Promise<GradeComponent>;
   listByCourse(courseId: string): Promise<GradeComponent[]>;
 }
 
