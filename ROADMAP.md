@@ -10,6 +10,47 @@ Aktif faz: **Faz 1**
 - [x] JSON dışa aktarma / içe aktarma (`expo-file-system` + `expo-sharing`)
 
 **Kabul:** Ders ekle/düzenle/sil çalışır; dışa aktarılan yedek temiz kurulumda geri yüklenir.
+Durum: Android Expo Go'da temiz kuruluma geri yükleme doğrulandı. Kalan kenar durumlar aşağıdaki sağlamlaştırma planında.
+
+## Faz 1 Sonrası — Sağlamlaştırma (Faz 2'den önce)
+Kaynak: Android Expo Go cihaz testi (alt buton kesik, alt alan klavye arkasında kalıyor, içe aktarma özeti
+belirsiz, silinen ders eski yedekle geri gelmiyor) ve kod incelemesi.
+Kurallar: her adım ≤150 satır, her adım sonrası `npm run check`, grup başına bir commit (Conventional Commits).
+Numaralar tartışmadaki sırayı korur; 8. madde bilerek en sonda.
+
+### Grup A — Cihazda görülen hatalar
+- [ ] 1. `ActionFooter` (`src/ui`): Kaydet/Sil kaydırılan alanın dışında, sabit alt çubukta; güvenli alan boşluğu + en az 12 dp
+- [ ] 2. `useScrollIntoView` (`src/ui`): odaktaki alan klavyenin üstünde görünür kalır; saf `scrollTargetY` + testler;
+  `KeyboardAvoidingView` çift düzeltme yapıyorsa kaldırılır (hazır klavye paketleri Expo Go'da çalışmaz, saf RN)
+
+### Grup B — Yedekleme anlamı ve sağlamlık
+- [ ] 3. Özet ayrımı: `skipped` → `unchanged` (zaten aynı) / `keptLocal` (yerelde daha yeni); özet cümlesi + `keptLocal` varsa ipucu
+- [ ] 4. "Yedeğin haline döndür" modu: yedekteki kayıtlar zaman damgasına bakmadan kazanır, yedekte olmayan yerel
+  kayıtlar soft-delete (fiziksel DELETE yok, kaskad korunur); onayda üç seçenek (İptal / Birleştir / Yedeğin haline döndür);
+  otomatik yedek her modda alınır; testler: silmeyi geri alma, yerel kayıtları gizleme, idempotent, hatada rollback
+- [ ] 5. Paylaşım dayanıklılığı: geçici dosyayı hemen silmeyip sonraki dışa aktarmada temizle (Android alıcı sonradan okuyabilir),
+  mesaj "Yedek paylaşıma hazırlandı", dosya adında yerel tarih + saat
+- [ ] 6. İçe aktarma girdi koruması: okumadan önce `File.size` kontrolü, işlem sürerken geri tuşunu engelle, durum mesajları için erişilebilirlik duyurusu
+- [ ] 7. Son yedek bilgisi: `lastExportedAt` ayarı + yedek ekranında "Son yedek: 3 gün önce"
+
+### Grup C — Faz 2 öncesi
+- [ ] 9. Altın dosya testi: repoda şimdiki sürümden gerçek yedek dosyası, her sürümde ayrıştırılır;
+  "her eski sürüm için yedek migrate adımı var" testi
+- [ ] 10. Ortak parçaları taşı: `RepositoryProvider`, `useUnsavedChangesGuard`, `errorMessage`, `parseNumber`;
+  yüzde aralığı kuralı tek kaynak (`core`); virgüllü `formatNumber`; tablette tek kalan son kart düzeltmesi; `.gitattributes`
+- [ ] 11. Faz 2 hazırlığı (kod yok, karar): "ders detayı" ekranı ve `(tabs)` yapısı; "Final" bileşeni için alan
+  (`isFinal`/`kind`, ilk gerçek migration + yedek migrate adımı); kullanıcıdan gerçek hesap örnekleri
+  (ağırlık, not, baraj, yuvarlama, bütünleme kapsamı)
+
+### Sona bırakıldı
+- [ ] 8. Otomatik yedek listesi: paylaş / geri yükle ekranı; aynı içerikli otomatik yedeği tekrar yazmama
+
+### Cihazda doğrulanacak (Expo Go, her grup sonrası)
+- [ ] Paylaşımın karşı tarafı: Drive/Gmail'e gönder, alıcıda dosya boş değil, oradan geri indirip yükle
+- [ ] Seçici kaynakları: İndirilenler, Drive, Gmail eki (Android `content://` okuması)
+- [ ] Hata dosyaları: bozuk JSON, fotoğraf, `schemaVersion: 2`, aralık dışı not, seçici iptali; veri değişmemeli
+- [ ] Dayanıklılık: çift dokunuş, paylaşım açıkken arka plana alma, döndürme
+- [ ] Form: alt alanlar klavye açıkken görünür, alt butonlar tam görünür (3 tuş ve hareket çubuğu)
 
 ## Faz 2 — Geçme Hesaplayıcı
 - [ ] `core/grading`: ağırlıklı ortalama, baraj, "finalden kaç almalıyım"
